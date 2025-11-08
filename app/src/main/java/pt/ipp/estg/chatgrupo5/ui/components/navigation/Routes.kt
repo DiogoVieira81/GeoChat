@@ -1,0 +1,15 @@
+package pt.ipp.estg.chatgrupo5.ui.components.navigation
+
+
+object Routes {
+    const val LOGIN = "login"
+    const val PROFILE = "profile"
+    const val SETTINGS = "settings"
+    const val CREATEACCOUNT = "Create"
+    const val PLACES = "places"
+    const val CREATEPLACE = "createplace"
+    const val CREATEMESSAGE = "createmessage"
+    const val CREATEUSER = "createuser"
+    const val HOME = "home"
+}
+
