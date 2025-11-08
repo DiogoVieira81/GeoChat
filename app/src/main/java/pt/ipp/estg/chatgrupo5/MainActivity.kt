@@ -37,9 +37,9 @@ class MainActivity : ComponentActivity() {
             ChatGrupo5Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     AppNavigation(modifier = Modifier.padding(innerPadding))
-                    Column(modifier = Modifier.padding(innerPadding)) {
-                        //Login(modifier = Modifier.padding(innerPadding))
-                    }
+//                    Column(modifier = Modifier.padding(innerPadding)) {
+//                        //Login(modifier = Modifier.padding(innerPadding))
+//                    }
                 }
             }
         }

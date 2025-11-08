@@ -22,6 +22,7 @@ import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
+import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,113 +58,120 @@ fun PlacesScreen(navController: NavController) {
         else places.filter { it.categoria.equals(selectedCategory, ignoreCase = true) }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(12.dp)
-    ) {
-        Text(
-            text = "Place List",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            textAlign = TextAlign.Center
+    Scaffold (bottomBar = {
+        BottomBar(
+            navController = navController
         )
+    }) { contentPadding ->
 
-        // 🔹 Dropdown com as categorias da base de dados
-        if (categories.isNotEmpty()) {
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { expanded = !expanded }
-            ) {
-                OutlinedTextField(
-                    value = selectedCategory ?: "All categories",
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Filter by category") },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+        ) {
+            Text(
+                text = "Place List",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                textAlign = TextAlign.Center
+            )
 
-                ExposedDropdownMenu(
+            // 🔹 Dropdown com as categorias da base de dados
+            if (categories.isNotEmpty()) {
+                ExposedDropdownMenuBox(
                     expanded = expanded,
-                    onDismissRequest = { expanded = false }
+                    onExpandedChange = { expanded = !expanded }
                 ) {
-                    DropdownMenuItem(
-                        text = { Text("All categories") },
-                        onClick = {
-                            selectedCategory = null
-                            expanded = false
-                        }
+                    OutlinedTextField(
+                        value = selectedCategory ?: "All categories",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Filter by category") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                        modifier = Modifier
+                            .menuAnchor()
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
                     )
-                    categories.forEach { category ->
+
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
                         DropdownMenuItem(
-                            text = { Text(category) },
+                            text = { Text("All categories") },
                             onClick = {
-                                selectedCategory = category
+                                selectedCategory = null
                                 expanded = false
+                            }
+                        )
+                        categories.forEach { category ->
+                            DropdownMenuItem(
+                                text = { Text(category) },
+                                onClick = {
+                                    selectedCategory = category
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 🔹 Lista de lugares
+            if (filteredPlaces.isEmpty()) {
+                Text(
+                    text = "No places found",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 20.dp),
+                    textAlign = TextAlign.Center,
+                    fontSize = 16.sp,
+                    color = Color.Gray
+                )
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    itemsIndexed(filteredPlaces) { _, place ->
+                        PlaceItem(
+                            place = place,
+                            onDelete = {
+                                scope.launch {
+                                    val db = AppDatabase.getDatabase(ctx)
+                                    val dao = db.getPlaceDao()
+                                    val deleted = dao.delete(place)
+                                    if (deleted > 0) {
+                                        // Atualiza lista e categorias diretamente do Room
+                                        val updatedPlaces = dao.getPlaces()
+                                        val updatedCategories = dao.getDistinctCategories()
+
+                                        places.clear()
+                                        places.addAll(updatedPlaces)
+
+                                        categories.clear()
+                                        categories.addAll(updatedCategories)
+                                    }
+                                }
                             }
                         )
                     }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-        // 🔹 Lista de lugares
-        if (filteredPlaces.isEmpty()) {
-            Text(
-                text = "No places found",
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 20.dp),
-                textAlign = TextAlign.Center,
-                fontSize = 16.sp,
-                color = Color.Gray
-            )
-        } else {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1f)
+            Button(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                itemsIndexed(filteredPlaces) { _, place ->
-                    PlaceItem(
-                        place = place,
-                        onDelete = {
-                            scope.launch {
-                                val db = AppDatabase.getDatabase(ctx)
-                                val dao = db.getPlaceDao()
-                                val deleted = dao.delete(place)
-                                if (deleted > 0) {
-                                    // Atualiza lista e categorias diretamente do Room
-                                    val updatedPlaces = dao.getPlaces()
-                                    val updatedCategories = dao.getDistinctCategories()
-
-                                    places.clear()
-                                    places.addAll(updatedPlaces)
-
-                                    categories.clear()
-                                    categories.addAll(updatedCategories)
-                                }
-                            }
-                        }
-                    )
-                }
+                Text("Back")
             }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        ) {
-            Text("Back")
         }
     }
 }

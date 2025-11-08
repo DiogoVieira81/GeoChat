@@ -7,6 +7,7 @@ object Routes {
     const val SETTINGS = "settings"
     const val CREATEACCOUNT = "Create"
     const val PLACES = "places"
+    const val USERS = "users"
     const val CREATEPLACE = "createplace"
     const val CREATEMESSAGE = "createmessage"
     const val CREATEUSER = "createuser"

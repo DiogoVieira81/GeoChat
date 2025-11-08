@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreateAccountScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreateUserScreen
@@ -21,6 +19,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.Profile
 import pt.ipp.estg.chatgrupo5.ui.components.screens.SettingsScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreatePlaceScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.HomeScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.UsersScreen
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,6 +58,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 composable(Routes.SETTINGS) { SettingsScreen(navController) } // passa navController se precisa navegar internamente
                 composable(Routes.CREATEACCOUNT){ CreateAccountScreen() }
                 composable(Routes.PLACES){ PlacesScreen(navController) }
+                composable(Routes.USERS){ UsersScreen(navController) }
                 composable(Routes.CREATEPLACE){ CreatePlaceScreen(navController) }
                 composable(Routes.CREATEMESSAGE){ CreateMessageScreen(navController) }
                 composable(Routes.CREATEUSER){ CreateUserScreen(navController) }

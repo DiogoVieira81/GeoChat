@@ -15,133 +15,143 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.util.Log
 import androidx.compose.foundation.shape.RoundedCornerShape
+import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
+import pt.ipp.estg.chatgrupo5.databasa.data.Place
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
 import pt.ipp.estg.chatgrupo5.retrofit.RetrofitHelper
+import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import java.util.UUID
 
 @Composable
 fun HomeScreen(navController: NavController) {
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 32.dp),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Título
-        Text(
-            text = "Home",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // 🔹 Todos os botões com mesmo estilo e largura
-        val buttonModifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
-
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(16.dp)
+    Scaffold (bottomBar = {
+        BottomBar(
+        navController = navController
+    )
+    }) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Back")
-        }
+            // Título
+            Text(
+                text = "Home",
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
 
-        Button(
-            onClick = { navController.navigate(Routes.PLACES) },
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("Places List")
-        }
+            Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
-            onClick = { navController.navigate(Routes.CREATEPLACE) },
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("Create Place")
-        }
+            // 🔹 Todos os botões com mesmo estilo e largura
+            val buttonModifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
 
-        Button(
-            onClick = { navController.navigate(Routes.CREATEUSER) },
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("Create User")
-        }
+            Button(
+                onClick = { navController.popBackStack() },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Back")
+            }
 
-        Button(
-            onClick = { navController.navigate(Routes.CREATEMESSAGE) },
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("Create Message")
-        }
+            Button(
+                onClick = { navController.navigate(Routes.PLACES) },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Places List")
+            }
 
-        Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = { navController.navigate(Routes.CREATEPLACE) },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Create Place")
+            }
 
-        Button(
-            onClick = {
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        val db = pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase.getDatabase(
-                            navController.context
-                        )
-                        val placesDao = db.getPlaceDao()
-                        val placesApi = RetrofitHelper.getInstance().create(PlacesAPI::class.java)
+            Button(
+                onClick = { navController.navigate(Routes.CREATEUSER) },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Create User")
+            }
 
-                        val response = placesApi.searchPlaces(
-                            category = "education",
-                            name = "Escola Superior de Tecnologia e Gestão",
-                            bias = "proximity:-8.1822796,41.3024979"
-                        )
+            Button(
+                onClick = { navController.navigate(Routes.CREATEMESSAGE) },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Create Message")
+            }
 
-                        if (response.isSuccessful) {
-                            val features = response.body()?.features ?: emptyList()
-                            Log.i("API_SUCCESS", "Encontrados ${features.size} lugares.")
+            Spacer(modifier = Modifier.height(12.dp))
 
-                            features.forEach { feature ->
-                                val prop = feature.properties
-                                val place = pt.ipp.estg.chatgrupo5.databasa.data.Place(
-                                    place_Id = prop.place_id.ifBlank {
-                                        UUID.randomUUID().toString()
-                                    },
-                                    name = prop.name ?: "Sem nome",
-                                    latitude = prop.lat,
-                                    longitude = prop.lon,
-                                    categoria = prop.categories?.firstOrNull() ?: "Desconhecida",
-                                    photoUri = null
-                                )
-
-                                val rowId = placesDao.insert(place)
-                                Log.i("DB_INSERT", "Guardado lugar: ${place.name} (rowId=$rowId)")
-                            }
-
-                            withContext(Dispatchers.Main) {
-                                Log.i("UI_UPDATE", "Lugares guardados com sucesso na BD local.")
-                            }
-                        } else {
-                            Log.e(
-                                "API_ERROR",
-                                "HTTP ${response.code()}: ${response.errorBody()?.string()}"
+            Button(
+                onClick = {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        try {
+                            val db = AppDatabase.getDatabase(
+                                navController.context
                             )
+                            val placesDao = db.getPlaceDao()
+                            val placesApi = RetrofitHelper.getInstance().create(PlacesAPI::class.java)
+
+                            val response = placesApi.searchPlaces(
+                                category = "education",
+                                name = "Escola Superior de Tecnologia e Gestão",
+                                bias = "proximity:-8.1822796,41.3024979"
+                            )
+
+                            if (response.isSuccessful) {
+                                val features = response.body()?.features ?: emptyList()
+                                Log.i("API_SUCCESS", "Encontrados ${features.size} lugares.")
+
+                                features.forEach { feature ->
+                                    val prop = feature.properties
+                                    val place = Place(
+                                        place_Id = prop.place_id.ifBlank {
+                                            UUID.randomUUID().toString()
+                                        },
+                                        name = prop.name ?: "Sem nome",
+                                        latitude = prop.lat,
+                                        longitude = prop.lon,
+                                        categoria = prop.categories?.firstOrNull() ?: "Desconhecida",
+                                        photoUri = null
+                                    )
+
+                                    val rowId = placesDao.insert(place)
+                                    Log.i("DB_INSERT", "Guardado lugar: ${place.name} (rowId=$rowId)")
+                                }
+
+                                withContext(Dispatchers.Main) {
+                                    Log.i("UI_UPDATE", "Lugares guardados com sucesso na BD local.")
+                                }
+                            } else {
+                                Log.e(
+                                    "API_ERROR",
+                                    "HTTP ${response.code()}: ${response.errorBody()?.string()}"
+                                )
+                            }
+                        } catch (e: Exception) {
+                            Log.e("API_EXCEPTION", "Erro: ${e.message}", e)
                         }
-                    } catch (e: Exception) {
-                        Log.e("API_EXCEPTION", "Erro: ${e.message}", e)
                     }
-                }
-            },
-            modifier = buttonModifier,
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Text("Search & Save")
+                },
+                modifier = buttonModifier,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text("Search & Save")
+            }
         }
     }
+
+
 }
