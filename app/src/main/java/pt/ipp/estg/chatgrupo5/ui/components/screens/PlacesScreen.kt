@@ -1,6 +1,7 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -177,7 +178,11 @@ fun PlacesScreen(navController: NavController) {
 }
 
 @Composable
-fun PlaceItem(place: Place, onDelete: () -> Unit) {
+fun PlaceItem(
+    place: Place,
+    onDelete: () -> Unit,
+    onClick: () -> Unit
+) {
     var showDetails by remember { mutableStateOf(false) }
 
     Row(
@@ -185,11 +190,16 @@ fun PlaceItem(place: Place, onDelete: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.primaryContainer)
+            .clickable { onClick() } // 🔹 Linha clicável
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = place.name, fontSize = 18.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(
+                text = place.name,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
             Text(
                 text = place.categoria,
                 fontSize = 14.sp,
@@ -197,7 +207,11 @@ fun PlaceItem(place: Place, onDelete: () -> Unit) {
             )
         }
         IconButton(onClick = { showDetails = true }) {
-            Icon(Icons.Default.Info, contentDescription = "Info", tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Icon(
+                Icons.Default.Info,
+                contentDescription = "Info",
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
         IconButton(onClick = onDelete) {
             Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red)

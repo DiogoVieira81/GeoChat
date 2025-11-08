@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreateAccountScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreateUserScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreateMessageScreen
@@ -51,7 +52,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
             NavHost(
                 navController = navController,
-                startDestination = Routes.HOME
+                startDestination = Routes.LOGIN
             ) {
                 composable(Routes.LOGIN) { LoginScreen(navController) }
                 composable(Routes.PROFILE) { Profile() }

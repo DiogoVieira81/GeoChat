@@ -17,13 +17,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
 @Composable
 fun LoginScreen(navController: NavController) {
+    var isLoggedIn by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var loginError by remember { mutableStateOf(false) } // indicador de erro
+    //var loginError by remember { mutableStateOf(false) } // indicador de erro
 
     Column(
         modifier = Modifier
@@ -76,33 +83,59 @@ fun LoginScreen(navController: NavController) {
 
         Button(
             onClick = {
-                if (email == "chat5" && password == "1234") {
-                    navController.navigate(Routes.HOME)
+                scope.launch {
+                    try {
+                        val auth = Firebase.auth
+                        val result = auth
+                            // criar utilizador
+                            .signInWithEmailAndPassword(email, password)
+                            .await()
+                        if (result != null) {
+                            isLoggedIn = true
+                            navController.navigate(Routes.PLACES)
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth()
+
         ) {
-            Text("Login")
+            Text(text = "Login")
         }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = "Forget Password?",
-            modifier = Modifier.clickable { /* ação */ },
-            fontSize = 14.sp
-        )
+        Button(onClick = {
+            scope.launch {
+                try {
+                    val auth = Firebase.auth
+                    val db = Firebase.firestore
+                    val result = auth
+                        // criar utilizador
+                        .createUserWithEmailAndPassword(email, password)
+                        .await()
+                    if (result != null && result.user?.isAnonymous == false) {
+                        isLoggedIn = true
+                        //adicionar obj ao firebase
+                        val storeObj = hashMapOf(
+                            "username" to email,
+                        )
 
-        // Espaço flexível ainda menor para subir "Create new account"
-        Spacer(modifier = Modifier.weight(0.3f)) // <--- valor menor = mais alto
+                        val obj1 = db
+                            .collection("profiles")
+                            .document(email)
+                            .set(storeObj)
+                            .await()
+                    }
+                } catch (e: Exception) {
 
-        Text(
-            text = "Create new account",
-            modifier = Modifier.clickable {
-                navController.navigate(Routes.CREATEACCOUNT)
-            },
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold
-        )
+                }
+            }
+        }) {
+            Text(text = "Register")
+        }
+        Text(text = "Is logged in: $isLoggedIn")
     }
 }
