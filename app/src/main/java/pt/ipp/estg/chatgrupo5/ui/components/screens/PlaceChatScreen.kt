@@ -49,14 +49,14 @@ fun PlaceChatScreen(navController: NavController){
                         text = { Text("Leaderboard") },
                         onClick = {
                             expanded = false
-                            navController.navigate(Routes.USERS) // ou a rota da leaderboard
+                            navController.navigate(Routes.LEADERBOARD) // ou a rota da leaderboard
                         }
                     )
                     DropdownMenuItem(
                         text = { Text("User List") },
                         onClick = {
                             expanded = false
-                            navController.navigate(Routes.USERS) // ou a rota da userlist
+                            navController.navigate(Routes.MEMBERS) // ou a rota da userlist
                         }
                     )
                 }

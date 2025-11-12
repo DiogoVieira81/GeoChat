@@ -20,6 +20,9 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.Profile
 import pt.ipp.estg.chatgrupo5.ui.components.screens.SettingsScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.CreatePlaceScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.HomeScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.LearderboardScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceChatScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.UsersScreen
 
 
@@ -52,18 +55,21 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
             NavHost(
                 navController = navController,
-                startDestination = Routes.LOGIN
+                startDestination = Routes.PLACES
             ) {
                 composable(Routes.LOGIN) { LoginScreen(navController) }
                 composable(Routes.PROFILE) { Profile() }
-                composable(Routes.SETTINGS) { SettingsScreen(navController) } // passa navController se precisa navegar internamente
-                composable(Routes.CREATEACCOUNT){ CreateAccountScreen() }
-                composable(Routes.PLACES){ PlacesScreen(navController) }
-                composable(Routes.USERS){ UsersScreen(navController) }
-                composable(Routes.CREATEPLACE){ CreatePlaceScreen(navController) }
-                composable(Routes.CREATEMESSAGE){ CreateMessageScreen(navController) }
-                composable(Routes.CREATEUSER){ CreateUserScreen(navController) }
-                composable(Routes.HOME){ HomeScreen(navController)}
+                composable(Routes.SETTINGS) { SettingsScreen(navController) }
+                composable(Routes.CREATEACCOUNT) { CreateAccountScreen() }
+                composable(Routes.PLACES) { PlacesScreen(navController) }
+                composable(Routes.USERS) { UsersScreen(navController) }
+                composable(Routes.CREATEPLACE) { CreatePlaceScreen(navController) }
+                composable(Routes.CREATEMESSAGE) { CreateMessageScreen(navController) }
+                composable(Routes.CREATEUSER) { CreateUserScreen(navController) }
+                composable(Routes.HOME) { HomeScreen(navController) }
+                composable(Routes.PLACECHAT) { PlaceChatScreen(navController) }
+                composable(Routes.LEADERBOARD) { LearderboardScreen(navController) }
+                composable(Routes.MEMBERS) { MembersScreen(navController) }
 
             }
         }

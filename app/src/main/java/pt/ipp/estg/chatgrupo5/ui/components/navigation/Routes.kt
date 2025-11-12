@@ -12,5 +12,7 @@ object Routes {
     const val CREATEUSER = "createuser"
     const val HOME = "home"
     const val PLACECHAT ="placechat"
+    const val LEADERBOARD = "leaderboard"
+    const val MEMBERS = "members"
 
 }

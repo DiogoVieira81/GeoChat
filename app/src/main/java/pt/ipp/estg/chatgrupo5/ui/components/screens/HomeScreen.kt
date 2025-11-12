@@ -47,7 +47,7 @@ fun HomeScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 🔹 Todos os botões com mesmo estilo e largura
+            //Todos os botões com mesmo estilo e largura
             val buttonModifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 6.dp)

@@ -36,7 +36,7 @@ fun UsersScreen(navController: NavController) {
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
 
-    // 🔹 Carrega os dados da base de dados Room
+    //Carrega os dados da base de dados Room
     LaunchedEffect(Unit) {
         scope.launch {
             val db = AppDatabase.getDatabase(ctx)
@@ -48,7 +48,7 @@ fun UsersScreen(navController: NavController) {
         }
     }
 
-    // 🔹 Filtra os lugares pela categoria selecionada
+    //Filtra os lugares pela categoria selecionada
     val filteredUsers = remember(users, selectedCategory) {
         if (selectedCategory.isNullOrEmpty()) users
         else users.filter { it.user_Id.equals(selectedCategory, ignoreCase = true) }
@@ -118,7 +118,7 @@ fun UsersScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // 🔹 Lista de lugares
+            //Lista de lugares
             if (filteredUsers.isEmpty()) {
                 Text(
                     text = "No users found",
