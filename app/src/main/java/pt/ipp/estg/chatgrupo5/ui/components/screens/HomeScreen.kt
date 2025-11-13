@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.util.Log
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
@@ -23,6 +25,12 @@ import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import java.util.UUID
 
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    val navController = rememberNavController()
+    HomeScreen(navController)
+}
 @Composable
 fun HomeScreen(navController: NavController) {
     Scaffold (bottomBar = {

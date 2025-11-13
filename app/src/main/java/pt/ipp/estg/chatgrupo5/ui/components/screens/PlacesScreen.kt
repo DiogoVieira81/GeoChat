@@ -1,5 +1,6 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
+import android.R.attr.onClick
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,14 +18,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 
+@Preview(showBackground = true)
+@Composable
+fun PlacesScreenPreview() {
+    val navController = rememberNavController()
+    PlacesScreen(navController)
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlacesScreen(navController: NavController) {
@@ -159,6 +168,9 @@ fun PlacesScreen(navController: NavController) {
                                         categories.addAll(updatedCategories)
                                     }
                                 }
+                            },
+                            onClick = {
+                                navController.navigate("placeDetails/${place.place_Id}")
                             }
                         )
                     }

@@ -11,8 +11,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
+@Composable
+fun PlaceChatScreenPreview() {
+    val navController = rememberNavController()
+    PlaceChatScreen(navController)
+}
 @Composable
 fun PlaceChatScreen(navController: NavController){
     var expanded by remember { mutableStateOf(false) } // controla menu

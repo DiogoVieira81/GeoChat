@@ -9,8 +9,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
+@Composable
+fun SettingsScreenPreview() {
+    val navController = rememberNavController()
+    SettingsScreen(navController)
+}
 @Composable
 fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
