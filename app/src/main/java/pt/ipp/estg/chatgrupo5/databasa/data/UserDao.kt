@@ -25,4 +25,21 @@ interface UserDao {
 
     @Delete
     suspend fun delete(user:User) : Int
+
+    @Query("""
+    SELECT u.*, COUNT(m.messageId) as messageCount 
+    FROM User u 
+    LEFT JOIN Message m ON u.user_Id = m.userId 
+    GROUP BY u.user_Id 
+    ORDER BY messageCount DESC
+""")
+    suspend fun getUsersWithMessageCount(): List<UserWithMessageCount>
+
+    @Query("""
+    SELECT DISTINCT u.* 
+    FROM User u 
+    INNER JOIN Message m ON u.user_Id = m.userId 
+    WHERE m.placeId = :placeId
+""")
+    suspend fun getUsersByPlace(placeId: String): List<User>
 }

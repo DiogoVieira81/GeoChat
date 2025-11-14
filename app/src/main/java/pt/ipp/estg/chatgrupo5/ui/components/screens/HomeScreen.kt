@@ -76,30 +76,6 @@ fun HomeScreen(navController: NavController) {
                 Text("Places List")
             }
 
-            Button(
-                onClick = { navController.navigate(Routes.CREATEPLACE) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("Create Place")
-            }
-
-            Button(
-                onClick = { navController.navigate(Routes.CREATEUSER) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("Create User")
-            }
-
-            Button(
-                onClick = { navController.navigate(Routes.CREATEMESSAGE) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("Create Message")
-            }
-
             Spacer(modifier = Modifier.height(12.dp))
 
             Button(
@@ -114,8 +90,9 @@ fun HomeScreen(navController: NavController) {
 
                             val response = placesApi.searchPlaces(
                                 category = "education",
-                                name = "Escola Superior de Tecnologia e Gestão",
-                                bias = "proximity:-8.1822796,41.3024979"
+                                //name = "Escola Superior de Tecnologia e Gestão",
+                                filter = "circle:-8.1822796,41.3024979,20000"
+
                             )
 
                             if (response.isSuccessful) {

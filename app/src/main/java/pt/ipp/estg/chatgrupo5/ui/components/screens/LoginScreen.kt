@@ -24,6 +24,7 @@ import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
 @Preview(showBackground = true)
@@ -38,6 +39,7 @@ fun LoginScreen(navController: NavController) {
     val scope = rememberCoroutineScope()
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
     //var loginError by remember { mutableStateOf(false) } // indicador de erro
 
     Column(
@@ -95,11 +97,11 @@ fun LoginScreen(navController: NavController) {
                     try {
                         val auth = Firebase.auth
                         val result = auth
-                            // criar utilizador
                             .signInWithEmailAndPassword(email, password)
                             .await()
                         if (result != null) {
                             isLoggedIn = true
+                            Log.d("LoginScreen", "User: ${UserSession.currentUserId}")
                             navController.navigate(Routes.PLACES)
                         }
                     } catch (e: Exception) {
@@ -108,7 +110,6 @@ fun LoginScreen(navController: NavController) {
                 }
             },
             modifier = Modifier.fillMaxWidth()
-
         ) {
             Text(text = "Login")
         }
@@ -144,6 +145,7 @@ fun LoginScreen(navController: NavController) {
         }) {
             Text(text = "Register")
         }
+
         Text(text = "Is logged in: $isLoggedIn")
     }
 }
