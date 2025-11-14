@@ -22,6 +22,9 @@ class ViewModelFactory(
             modelClass.isAssignableFrom(LeaderboardViewModel::class.java) -> {
                 LeaderboardViewModel(userDao) as T
             }
+            modelClass.isAssignableFrom(PlaceLeaderboardViewModel::class.java) -> { // 🔹 NOVO
+                PlaceLeaderboardViewModel(userDao) as T
+            }
             modelClass.isAssignableFrom(PlacesViewModel::class.java) -> {
                 PlacesViewModel(placeRepository) as T
             }

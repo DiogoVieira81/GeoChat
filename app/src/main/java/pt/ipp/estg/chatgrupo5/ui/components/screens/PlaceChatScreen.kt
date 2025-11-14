@@ -81,7 +81,7 @@ fun PlaceChatScreen(
                         text = { Text("Leaderboard") },
                         onClick = {
                             expanded = false
-                            navController.navigate(Routes.LEADERBOARD)
+                            navController.navigate(Routes.placeLeaderboard(placeId))
                         }
                     )
                     DropdownMenuItem(

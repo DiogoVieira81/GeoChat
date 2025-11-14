@@ -42,4 +42,14 @@ interface UserDao {
     WHERE m.placeId = :placeId
 """)
     suspend fun getUsersByPlace(placeId: String): List<User>
+
+    @Query("""
+    SELECT u.*, COUNT(m.messageId) as messageCount 
+    FROM User u 
+    LEFT JOIN Message m ON u.user_Id = m.userId 
+    WHERE m.placeId = :placeId
+    GROUP BY u.user_Id 
+    ORDER BY messageCount DESC
+""")
+    suspend fun getUsersWithMessageCountByPlace(placeId: String): List<UserWithMessageCount>
 }

@@ -24,6 +24,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.LeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LoginScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceChatScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceLeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlacesScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ProfileScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.SettingsScreen
@@ -85,6 +86,17 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 ) { backStackEntry ->
                     val placeId = backStackEntry.arguments?.getString("placeId") ?: ""
                     MembersScreen(
+                        navController = navController,
+                        placeId = placeId
+                    )
+                }
+
+                composable(
+                    route = Routes.PLACE_LEADERBOARD,
+                    arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val placeId = backStackEntry.arguments?.getString("placeId") ?: ""
+                    PlaceLeaderboardScreen(
                         navController = navController,
                         placeId = placeId
                     )
