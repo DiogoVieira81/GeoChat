@@ -13,13 +13,17 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyTopAppBar(onNavIconClick: () -> Unit) {
+fun MyTopAppBar(
+    title: String = "GeoChat",
+    onNavIconClick: () -> Unit,
+    actions: @Composable (() -> Unit)? = null
+) {
     CenterAlignedTopAppBar(
         title = {
             Text(
-                text = "GeoChat",
+                text = title,
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimary // branco sobre azul
+                color = MaterialTheme.colorScheme.onPrimary
             )
         },
         navigationIcon = {
@@ -32,12 +36,14 @@ fun MyTopAppBar(onNavIconClick: () -> Unit) {
             }
         },
         actions = {
-            IconButton(onClick = { /* Ação */ }) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Pesquisar",
-                    tint = MaterialTheme.colorScheme.onPrimary
-                )
+            actions?.invoke() ?: run {
+                IconButton(onClick = { /* Ação de pesquisa */ }) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Pesquisar",
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(

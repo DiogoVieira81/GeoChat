@@ -7,8 +7,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [Place::class, User::class, Message::class], //adicionamos as 3 entidades
-    version = 1,
+    entities = [Place::class, User::class, Message::class, DirectMessage::class], //adicionamos as 4 entidades
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -18,6 +18,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun getPlaceDao(): PlaceDao
     abstract fun getUserDao(): UserDao
     abstract fun getMessageDao(): MessageDao
+    abstract fun getDirectMessageDao(): DirectMessageDao
 
     companion object {
         @Volatile

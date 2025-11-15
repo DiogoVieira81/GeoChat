@@ -14,22 +14,26 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.User
+import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 import pt.ipp.estg.chatgrupo5.repository.UserRepository
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ProfileViewModel
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen() {
     val ctx = LocalContext.current
     val currentUserId = UserSession.currentUserId
+
     val db = AppDatabase.getDatabase(ctx)
     val viewModel: ProfileViewModel = viewModel(
         factory = ViewModelFactory(
             UserRepository(db.getUserDao()),
-            PlaceRepository(db.getPlaceDao()),
+            PlaceRepository(db.getPlaceDao(), ctx),
             MessageRepository(db.getMessageDao()),
+            DirectMessageRepository(db.getDirectMessageDao()),
             db.getUserDao()
         )
     )
@@ -47,112 +51,120 @@ fun ProfileScreen() {
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Profile",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 24.dp)
-        )
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Profile") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    ) { contentPadding ->
 
-        if (user == null) {
-            CircularProgressIndicator()
-        } else {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                elevation = CardDefaults.cardElevation(4.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (user == null) {
+                CircularProgressIndicator()
+            } else {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(4.dp)
                 ) {
-                    if (isEditing) {
-                        // Modo de edição
-                        OutlinedTextField(
-                            value = editName,
-                            onValueChange = { editName = it },
-                            label = { Text("Name") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        if (isEditing) {
+                            OutlinedTextField(
+                                value = editName,
+                                onValueChange = { editName = it },
+                                label = { Text("Name") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
 
-                        OutlinedTextField(
-                            value = editBio,
-                            onValueChange = { editBio = it },
-                            label = { Text("Bio") },
-                            modifier = Modifier.fillMaxWidth(),
-                            minLines = 3
-                        )
+                            OutlinedTextField(
+                                value = editBio,
+                                onValueChange = { editBio = it },
+                                label = { Text("Bio") },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 3
+                            )
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Button(
+                                    onClick = {
+                                        val updatedUser = user!!.copy(
+                                            name = editName,
+                                            bio = editBio
+                                        )
+                                        viewModel.updateUser(updatedUser)
+                                        isEditing = false
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Save")
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        editName = user!!.name
+                                        editBio = user!!.bio
+                                        isEditing = false
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Cancel")
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = "Name:",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                            Text(
+                                text = user!!.name,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Text(
+                                text = "Bio:",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                            )
+                            Text(
+                                text = user!!.bio,
+                                fontSize = 16.sp
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
                             Button(
-                                onClick = {
-                                    val updatedUser = user!!.copy(
-                                        name = editName,
-                                        bio = editBio
-                                    )
-                                    viewModel.updateUser(updatedUser)
-                                    isEditing = false
-                                },
-                                modifier = Modifier.weight(1f)
+                                onClick = { isEditing = true },
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Save")
+                                Text("Edit Profile")
                             }
-
-                            OutlinedButton(
-                                onClick = {
-                                    editName = user!!.name
-                                    editBio = user!!.bio
-                                    isEditing = false
-                                },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Cancel")
-                            }
-                        }
-                    } else {
-                        Text(
-                            text = "Name:",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = user!!.name,
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "Bio:",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = user!!.bio,
-                            fontSize = 16.sp
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Button(
-                            onClick = { isEditing = true },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Edit Profile")
                         }
                     }
                 }

@@ -1,5 +1,8 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -9,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -24,11 +28,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
+import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 import pt.ipp.estg.chatgrupo5.repository.UserRepository
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
+import pt.ipp.estg.chatgrupo5.ui.components.utils.LocationHelper
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlacesViewModel
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
 
@@ -38,129 +44,177 @@ import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
 fun PlacesScreen(navController: NavController) {
     val ctx = LocalContext.current
 
-    // 🔹 Criar ViewModel
     val db = AppDatabase.getDatabase(ctx)
     val viewModel: PlacesViewModel = viewModel(
         factory = ViewModelFactory(
             UserRepository(db.getUserDao()),
-            PlaceRepository(db.getPlaceDao()),
+            PlaceRepository(db.getPlaceDao(), ctx), // 🔹 Passa o context
             MessageRepository(db.getMessageDao()),
+            DirectMessageRepository(db.getDirectMessageDao()),
             db.getUserDao()
         )
     )
 
-    // Observar LiveData
     val places by viewModel.getAllPlaces().observeAsState(emptyList())
     val categories by viewModel.getCategories().observeAsState(emptyList())
+    val isLoading by viewModel.isLoading.observeAsState(false)
 
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
+    var hasPermission by remember { mutableStateOf(LocationHelper.hasLocationPermission(ctx)) }
 
-    // Filtra os lugares pela categoria selecionada
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        hasPermission = isGranted
+        if (isGranted) {
+            viewModel.fetchNearbyPlaces() // 🔹 Busca places ao dar permissão
+        }
+    }
+
+    // 🔹 Busca places ao carregar o screen
+    LaunchedEffect(hasPermission) {
+        if (hasPermission) {
+            viewModel.fetchNearbyPlaces()
+        }
+    }
+
     val filteredPlaces = remember(places, selectedCategory) {
         if (selectedCategory.isNullOrEmpty()) places
         else places.filter { it.categoria.equals(selectedCategory, ignoreCase = true) }
     }
 
-    Scaffold(bottomBar = {
-        BottomBar(navController = navController)
-    }) { contentPadding ->
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-        ) {
-            Text(
-                text = "Place List",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                textAlign = TextAlign.Center
-            )
-
-            // Dropdown com as categorias
-            if (categories.isNotEmpty()) {
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = !expanded }
-                ) {
-                    OutlinedTextField(
-                        value = selectedCategory ?: "All categories",
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Filter by category") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                        modifier = Modifier
-                            .menuAnchor()
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                    )
-
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false }
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text("All categories") },
-                            onClick = {
-                                selectedCategory = null
-                                expanded = false
-                            }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Places Nearby") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                actions = {
+                    // 🔹 Botão para atualizar
+                    IconButton(onClick = { viewModel.fetchNearbyPlaces() }) {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = "Refresh",
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
-                        categories.forEach { category ->
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            BottomBar(navController = navController)
+        }
+    ) { contentPadding ->
+
+        if (!hasPermission) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("Location permission required")
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(onClick = {
+                    permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                }) {
+                    Text("Grant Permission")
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+                    .padding(horizontal = 16.dp)
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Dropdown de categorias
+                if (categories.isNotEmpty()) {
+                    ExposedDropdownMenuBox(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = !expanded }
+                    ) {
+                        OutlinedTextField(
+                            value = selectedCategory ?: "All categories",
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Filter by category") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            modifier = Modifier
+                                .menuAnchor()
+                                .fillMaxWidth()
+                        )
+
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
                             DropdownMenuItem(
-                                text = { Text(category) },
+                                text = { Text("All categories") },
                                 onClick = {
-                                    selectedCategory = category
+                                    selectedCategory = null
                                     expanded = false
+                                }
+                            )
+                            categories.forEach { category ->
+                                DropdownMenuItem(
+                                    text = { Text(category) },
+                                    onClick = {
+                                        selectedCategory = category
+                                        expanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 🔹 Loading indicator
+                if (isLoading) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else if (filteredPlaces.isEmpty()) {
+                    Text(
+                        text = "No places found nearby",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 24.dp),
+                        textAlign = TextAlign.Center,
+                        fontSize = 16.sp,
+                        color = Color.Gray
+                    )
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        itemsIndexed(filteredPlaces) { _, place ->
+                            PlaceItem(
+                                place = place,
+                                onDelete = {
+                                    viewModel.deletePlace(place)
+                                },
+                                onClick = {
+                                    navController.navigate(Routes.placeChat(place.place_Id))
                                 }
                             )
                         }
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Lista de lugares
-            if (filteredPlaces.isEmpty()) {
-                Text(
-                    text = "No places found",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 20.dp),
-                    textAlign = TextAlign.Center,
-                    fontSize = 16.sp,
-                    color = Color.Gray
-                )
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    itemsIndexed(filteredPlaces) { _, place ->
-                        PlaceItem(
-                            place = place,
-                            onDelete = {
-                                viewModel.deletePlace(place)
-                            },
-                            onClick = {
-                                navController.navigate(Routes.placeChat(place.place_Id))
-                            }
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Button(
-                onClick = { navController.popBackStack() },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                Text("Back")
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }

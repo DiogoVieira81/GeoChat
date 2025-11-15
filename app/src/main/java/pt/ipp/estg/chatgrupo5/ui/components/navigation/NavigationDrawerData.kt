@@ -16,8 +16,8 @@ data class NavigationDrawerData(
 fun prepareNavigationDrawerItems(): List<NavigationDrawerData> {
     return listOf(
         NavigationDrawerData("Login", Routes.LOGIN, Icons.Filled.AccountCircle),
+        NavigationDrawerData("Contacts", Routes.CONTACTS, Icons.Filled.Person),
         NavigationDrawerData("Profile", Routes.PROFILE, Icons.Filled.Person),
         NavigationDrawerData("Settings", Routes.SETTINGS, Icons.Filled.Settings)
-
     )
 }
