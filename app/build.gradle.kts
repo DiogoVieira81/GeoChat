@@ -48,6 +48,8 @@ dependencies {
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.navigation.runtime.ktx)
+    implementation(libs.navigation.compose)
+    implementation(libs.androidx.compose.runtime.livedata)
     val room_version = "2.8.3"
 
     implementation("androidx.room:room-runtime:$room_version")

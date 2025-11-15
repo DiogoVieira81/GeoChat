@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,50 +20,50 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
+import pt.ipp.estg.chatgrupo5.repository.MessageRepository
+import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
+import pt.ipp.estg.chatgrupo5.repository.UserRepository
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
+import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
+import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlacesViewModel
+import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlacesScreen(navController: NavController) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
 
-    val places = remember { mutableStateListOf<Place>() }
-    val categories = remember { mutableStateListOf<String>() }
+    // 🔹 Criar ViewModel
+    val db = AppDatabase.getDatabase(ctx)
+    val viewModel: PlacesViewModel = viewModel(
+        factory = ViewModelFactory(
+            UserRepository(db.getUserDao()),
+            PlaceRepository(db.getPlaceDao()),
+            MessageRepository(db.getMessageDao()),
+            db.getUserDao()
+        )
+    )
+
+    // Observar LiveData
+    val places by viewModel.getAllPlaces().observeAsState(emptyList())
+    val categories by viewModel.getCategories().observeAsState(emptyList())
 
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }
 
-    // 🔹 Carrega os dados da base de dados Room
-    LaunchedEffect(Unit) {
-        scope.launch {
-            val db = AppDatabase.getDatabase(ctx)
-            val dao = db.getPlaceDao()
-
-            val placesDb = dao.getPlaces()
-            places.clear()
-            places.addAll(placesDb)
-
-            val categoriasUnicas = dao.getDistinctCategories()
-            categories.clear()
-            categories.addAll(categoriasUnicas)
-        }
-    }
-
-    // 🔹 Filtra os lugares pela categoria selecionada
+    // Filtra os lugares pela categoria selecionada
     val filteredPlaces = remember(places, selectedCategory) {
         if (selectedCategory.isNullOrEmpty()) places
         else places.filter { it.categoria.equals(selectedCategory, ignoreCase = true) }
     }
 
-    Scaffold (bottomBar = {
-        BottomBar(
-            navController = navController
-        )
+    Scaffold(bottomBar = {
+        BottomBar(navController = navController)
     }) { contentPadding ->
 
         Column(
@@ -79,7 +80,7 @@ fun PlacesScreen(navController: NavController) {
                 textAlign = TextAlign.Center
             )
 
-            // 🔹 Dropdown com as categorias da base de dados
+            // Dropdown com as categorias
             if (categories.isNotEmpty()) {
                 ExposedDropdownMenuBox(
                     expanded = expanded,
@@ -123,7 +124,7 @@ fun PlacesScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // 🔹 Lista de lugares
+            // Lista de lugares
             if (filteredPlaces.isEmpty()) {
                 Text(
                     text = "No places found",
@@ -143,22 +144,10 @@ fun PlacesScreen(navController: NavController) {
                         PlaceItem(
                             place = place,
                             onDelete = {
-                                scope.launch {
-                                    val db = AppDatabase.getDatabase(ctx)
-                                    val dao = db.getPlaceDao()
-                                    val deleted = dao.delete(place)
-                                    if (deleted > 0) {
-                                        // Atualiza lista e categorias diretamente do Room
-                                        val updatedPlaces = dao.getPlaces()
-                                        val updatedCategories = dao.getDistinctCategories()
-
-                                        places.clear()
-                                        places.addAll(updatedPlaces)
-
-                                        categories.clear()
-                                        categories.addAll(updatedCategories)
-                                    }
-                                }
+                                viewModel.deletePlace(place)
+                            },
+                            onClick = {
+                                navController.navigate(Routes.placeChat(place.place_Id))
                             }
                         )
                     }
@@ -190,7 +179,7 @@ fun PlaceItem(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.primaryContainer)
-            .clickable { onClick() } // 🔹 Linha clicável
+            .clickable { onClick() }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

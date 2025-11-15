@@ -14,22 +14,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
+@Preview(showBackground = true)
+@Composable
+fun LoginScreenPreview() {
+    val navController = rememberNavController()
+    LoginScreen(navController)
+}
 @Composable
 fun LoginScreen(navController: NavController) {
     var isLoggedIn by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
     //var loginError by remember { mutableStateOf(false) } // indicador de erro
 
     Column(
@@ -87,11 +97,11 @@ fun LoginScreen(navController: NavController) {
                     try {
                         val auth = Firebase.auth
                         val result = auth
-                            // criar utilizador
                             .signInWithEmailAndPassword(email, password)
                             .await()
                         if (result != null) {
                             isLoggedIn = true
+                            Log.d("LoginScreen", "User: ${UserSession.currentUserId}")
                             navController.navigate(Routes.PLACES)
                         }
                     } catch (e: Exception) {
@@ -100,7 +110,6 @@ fun LoginScreen(navController: NavController) {
                 }
             },
             modifier = Modifier.fillMaxWidth()
-
         ) {
             Text(text = "Login")
         }
@@ -136,6 +145,7 @@ fun LoginScreen(navController: NavController) {
         }) {
             Text(text = "Register")
         }
+
         Text(text = "Is logged in: $isLoggedIn")
     }
 }

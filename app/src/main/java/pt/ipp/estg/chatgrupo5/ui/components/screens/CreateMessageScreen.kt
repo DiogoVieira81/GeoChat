@@ -15,15 +15,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Message
 import java.text.SimpleDateFormat
 import java.util.*
+
+@Preview(showBackground = true)
+@Composable
+fun CreateMessageScreenPreview() {
+    val navController = rememberNavController()
+    CreateMessageScreen(navController)
+}
 
 @Composable
 fun CreateMessageScreen(navController: NavController) {

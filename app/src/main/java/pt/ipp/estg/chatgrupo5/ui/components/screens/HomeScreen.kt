@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.util.Log
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
@@ -23,6 +25,12 @@ import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import java.util.UUID
 
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    val navController = rememberNavController()
+    HomeScreen(navController)
+}
 @Composable
 fun HomeScreen(navController: NavController) {
     Scaffold (bottomBar = {
@@ -68,30 +76,6 @@ fun HomeScreen(navController: NavController) {
                 Text("Places List")
             }
 
-            Button(
-                onClick = { navController.navigate(Routes.CREATEPLACE) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("Create Place")
-            }
-
-            Button(
-                onClick = { navController.navigate(Routes.CREATEUSER) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("Create User")
-            }
-
-            Button(
-                onClick = { navController.navigate(Routes.CREATEMESSAGE) },
-                modifier = buttonModifier,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text("Create Message")
-            }
-
             Spacer(modifier = Modifier.height(12.dp))
 
             Button(
@@ -106,8 +90,9 @@ fun HomeScreen(navController: NavController) {
 
                             val response = placesApi.searchPlaces(
                                 category = "education",
-                                name = "Escola Superior de Tecnologia e Gestão",
-                                bias = "proximity:-8.1822796,41.3024979"
+                                //name = "Escola Superior de Tecnologia e Gestão",
+                                filter = "circle:-8.1822796,41.3024979,20000"
+
                             )
 
                             if (response.isSuccessful) {
