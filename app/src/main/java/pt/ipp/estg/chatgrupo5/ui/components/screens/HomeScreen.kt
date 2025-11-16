@@ -107,10 +107,10 @@ fun HomeScreen(navController: NavController) {
                     onExpandedChange = { expanded = !expanded }
                 ) {
                     OutlinedTextField(
-                        value = selectedCategory ?: "All categories",
+                        value = selectedCategory ?: stringResource(R.string.all_categories),
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("Filter by category") },
+                        label = { stringResource(R.string.filter_by_category) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier
                             .menuAnchor()
@@ -123,7 +123,7 @@ fun HomeScreen(navController: NavController) {
                         onDismissRequest = { expanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("All categories") },
+                            text = { stringResource(R.string.all_categories) },
                             onClick = {
                                 selectedCategory = null
                                 expanded = false

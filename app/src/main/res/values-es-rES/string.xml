@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="app_name">ChatGrupo5</string>
+    <string name="places">Lugares</string>
+    <string name="leaderboard">Clasificación</string>
+    <string name="back">Atrás</string>
+    <string name="all_categories">Todas las categorías</string>
+    <string name="no_users_found">No se encontraron usuarios</string>
+    <string name="filter_by_category">Filtrar por categoría</string>
+    <string name="info">Detalles</string>
+    <string name="delete">Eliminar</string>
+    <string name="profile">Perfil</string>
+    <string name="name">Nombre</string>
+    <string name="bio">Sobre mí</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="edit_perfil">Editar perfil</string>
+    <string name="place_leaderboard">Clasificación de mensajes</string>
+    <string name="no_data_available">No hay datos disponibles</string>
+    <string name="place_chat">Chat del lugar</string>
+    <string name="user_list">Lista de usuarios</string>
+    <string name="send">Enviar</string>
+    <string name="welcome">Bienvenido</string>
+    <string name="login_image">Imagen de inicio de sesión</string>
+    <string name="login_to_your_account">Inicia sesión en tu cuenta</string>
+    <string name="email_address">Dirección de correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="login">Iniciar sesión</string>
+    <string name="register">Registrarse</string>
+    <string name="is_logged_in">Sesión iniciada: </string>
+</resources>

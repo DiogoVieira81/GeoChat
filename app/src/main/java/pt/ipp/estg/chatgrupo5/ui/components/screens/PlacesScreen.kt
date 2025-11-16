@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.utils.LocationHelper
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlacesViewModel
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
+import pt.ipp.estg.chatgrupo5.R
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,7 +54,7 @@ fun PlacesScreen(navController: NavController) {
     val viewModel: PlacesViewModel = viewModel(
         factory = ViewModelFactory(
             UserRepository(db.getUserDao()),
-            PlaceRepository(db.getPlaceDao(), ctx), // 🔹 Passa o context
+            PlaceRepository(db.getPlaceDao(), ctx),
             MessageRepository(db.getMessageDao()),
             DirectMessageRepository(db.getDirectMessageDao()),
             db.getUserDao()
@@ -72,7 +74,7 @@ fun PlacesScreen(navController: NavController) {
     ) { isGranted ->
         hasPermission = isGranted
         if (isGranted) {
-            viewModel.fetchNearbyPlaces() // 🔹 Busca places ao dar permissão
+            viewModel.fetchNearbyPlaces()
         }
     }
 
@@ -91,13 +93,12 @@ fun PlacesScreen(navController: NavController) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Places Nearby") },
+                title = { Text(text = stringResource(R.string.places)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 actions = {
-                    // 🔹 Botão para atualizar
                     IconButton(onClick = { viewModel.fetchNearbyPlaces() }) {
                         Icon(
                             Icons.Default.Refresh,
@@ -145,10 +146,10 @@ fun PlacesScreen(navController: NavController) {
                         onExpandedChange = { expanded = !expanded }
                     ) {
                         OutlinedTextField(
-                            value = selectedCategory ?: "All categories",
+                            value = selectedCategory ?: stringResource(R.string.all_categories),
                             onValueChange = {},
                             readOnly = true,
-                            label = { Text("Filter by category") },
+                            label = { Text(text = stringResource(R.string.filter_by_category)) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                             modifier = Modifier
                                 .menuAnchor()
@@ -160,7 +161,7 @@ fun PlacesScreen(navController: NavController) {
                             onDismissRequest = { expanded = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("All categories") },
+                                text = { stringResource(R.string.all_categories) },
                                 onClick = {
                                     selectedCategory = null
                                     expanded = false
@@ -191,7 +192,7 @@ fun PlacesScreen(navController: NavController) {
                     }
                 } else if (filteredPlaces.isEmpty()) {
                     Text(
-                        text = "No places found nearby",
+                        text = stringResource(R.string.no_data_available),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 24.dp),
@@ -261,7 +262,7 @@ fun PlaceItem(
             )
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.Red)
+            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete), tint = Color.Red)
         }
     }
 

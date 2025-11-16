@@ -52,6 +52,7 @@ dependencies {
     implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.androidx.datastore.core)
     implementation(libs.play.services.location)
+    implementation(libs.androidx.ui)
     val room_version = "2.8.3"
 
     implementation("androidx.room:room-runtime:$room_version")
