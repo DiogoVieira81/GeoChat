@@ -48,9 +48,12 @@ fun MapBoxComponent(modifier: Modifier = Modifier) {
 
     DisposableEffect(Unit){
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
-        fusedLocationClient.lastLocation.addOnSuccessListener {
-            locationLat.value = it.latitude
-            locationLng.value = it.longitude
+
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            location?.let { validLocation ->
+                locationLat.value = validLocation.latitude
+                locationLng.value = validLocation.longitude
+            }
         }.addOnFailureListener{
             locationLat.value = 0.0
             locationLng.value = 0.0
