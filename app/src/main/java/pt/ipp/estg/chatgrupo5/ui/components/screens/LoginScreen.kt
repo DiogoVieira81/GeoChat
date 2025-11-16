@@ -16,9 +16,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
@@ -34,6 +36,12 @@ import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.User
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
+@Preview
+@Composable
+fun LoginScreenPreview() {
+    val navController = rememberNavController()
+    LoginScreen(navController)
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(navController: NavController) {
@@ -223,7 +231,6 @@ fun LoginScreen(navController: NavController) {
                             val result = auth.signInWithEmailAndPassword(email, password).await()
 
                             result.user?.let { firebaseUser ->
-                                // 🔹 Adiciona user ao Room
                                 val db = AppDatabase.getDatabase(ctx)
                                 val userDao = db.getUserDao()
 

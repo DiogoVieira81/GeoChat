@@ -15,17 +15,21 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.Place
 import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
@@ -284,3 +288,171 @@ fun PlaceDetailsDialog(place: Place, onDismiss: () -> Unit) {
         }
     )
 }
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Places Screen With Data")
+@Composable
+fun PlacesScreenPreview() {
+    // Mock de dados para a lista de locais
+    val mockPlaces = listOf(
+        Place(
+            place_Id = "1",
+            name = "Café Central",
+            latitude = 41.1,
+            longitude = -8.6,
+            categoria = "Café"
+        ),
+        Place(
+            place_Id = "2",
+            name = "Parque da Cidade",
+            latitude = 41.2,
+            longitude = -8.7,
+            categoria = "Parque"
+        ),
+        Place(
+            place_Id = "3",
+            name = "Restaurante Saboroso",
+            latitude = 41.3,
+            longitude = -8.8,
+            categoria = "Restaurante"
+        ),
+        Place(
+            place_Id = "4",
+            name = "Cinema Plaza",
+            latitude = 41.4,
+            longitude = -8.9,
+            categoria = "Entretenimento"
+        )
+    )
+
+    // Mock de dados para as categorias
+    val mockCategories = listOf("Café", "Parque", "Restaurante", "Entretenimento")
+
+    val navController = rememberNavController()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Places Nearby") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                actions = {
+                    IconButton(onClick = { /* Ação de refresh no preview */ }) {
+                        Icon(
+                            Icons.Default.Refresh,
+                            contentDescription = "Refresh",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            BottomBar(navController = navController)
+        }
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(horizontal = 16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            var expanded by remember { mutableStateOf(false) }
+            var selectedCategory by remember { mutableStateOf<String?>(null) }
+
+            // Dropdown de categorias (igual ao original)
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = !expanded }
+            ) {
+                OutlinedTextField(
+                    value = selectedCategory ?: "All categories",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Filter by category") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth()
+                )
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    DropdownMenuItem(text = { Text("All categories") }, onClick = { expanded = false })
+                    mockCategories.forEach { category ->
+                        DropdownMenuItem(
+                            text = { Text(category) },
+                            onClick = {
+                                selectedCategory = category
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Lista de locais
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                itemsIndexed(mockPlaces) { _, place ->
+                    PlaceItem(
+                        place = place,
+                        onDelete = { /* Ação de delete no preview */ },
+                        onClick = { /* Ação de click no preview */ }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Places Screen Loading")
+@Composable
+fun PlacesScreenLoadingPreview() {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Places Nearby") }) }
+    ) { contentPadding ->
+        Box(            modifier = Modifier.fillMaxSize().padding(contentPadding),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Places Screen No Permission")
+@Composable
+fun PlacesScreenNoPermissionPreview() {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Places Nearby") }) }
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("Location permission required")
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(onClick = { /* Ação de pedir permissão no preview */ }) {
+                Text("Grant Permission")
+            }
+        }
+    }
+}
+

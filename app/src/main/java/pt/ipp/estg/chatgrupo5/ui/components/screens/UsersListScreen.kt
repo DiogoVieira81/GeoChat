@@ -13,10 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.User
@@ -144,3 +146,96 @@ fun UserListItem(
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Users List Screen - With Data")
+@Composable
+fun UsersListScreenPreview() {
+    // 1. Mock de dados com a estrutura correta da classe User
+    val mockUsers = listOf(        User(user_Id = "1", name = "Alice", bio = "Designer and coffee enthusiast"),
+        User(user_Id = "2", name = "Bob", bio = "Mobile developer living in Porto"),
+        User(user_Id = "3", name = "Carla", bio = "Loves hiking and exploring new places")
+    )
+
+    // 2. Mock do NavController
+    val navController = rememberNavController()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Users") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    ) { paddingValues ->
+
+        // 3. Recriação da UI interna com dados mock
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(mockUsers) { user ->
+                    UserListItem(
+                        user = user,
+                        onClick = { /* Ação de clique vazia para a preview */ }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Users List Screen - No Data")
+@Composable
+fun UsersListScreenEmptyPreview() {
+    val navController = rememberNavController()
+
+    Scaffold(
+        topBar = {TopAppBar(
+            title = { Text("Users") },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                titleContentColor = MaterialTheme.colorScheme.onPrimary
+            )
+        )
+        },
+        bottomBar = {
+            BottomBar(navController = navController)
+        }
+    ) { paddingValues ->
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp)
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Simula o estado de lista vazia
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("No users found")
+            }
+        }
+    }
+}
+

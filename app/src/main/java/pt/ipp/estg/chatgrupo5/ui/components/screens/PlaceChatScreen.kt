@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,11 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
@@ -202,3 +206,113 @@ fun MessageItem(message: Message) {
         }
     }
 }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlaceChatContent(
+    navController: NavController,
+    placeId: String,
+    placeName: String,
+    messages: List<Message>,
+    onSendMessage: (String) -> Unit,
+    onDeleteMessage: (Message) -> Unit
+) {
+    var messageText by remember { mutableStateOf("") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(placeName) },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        navController.navigate(Routes.members(placeId))
+                    }) {
+                        Icon(Icons.Default.Person, "Members")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                reverseLayout = true
+            ) {
+                items(messages.reversed()) { message ->
+                    MessageItem(
+                        message = message
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            ) {
+                TextField(
+                    value = messageText,
+                    onValueChange = { messageText = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Type a message...") }
+                )
+                IconButton(onClick = {
+                    if (messageText.isNotBlank()) {
+                        onSendMessage(messageText)
+                        messageText = ""
+                    }
+                }) {
+                    Icon(Icons.Default.Send, "Send")
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun PlaceChatContentPreview() {
+    val navController = rememberNavController()
+
+    val mockMessages = listOf(
+        Message(
+            messageId = 1,
+            placeId = "place1",
+            userId = "user1",
+            text = "Olá! Alguém já foi à Torre dos Clérigos?",
+            date = System.currentTimeMillis() - 3600000
+        ),
+        Message(
+            messageId = 2,
+            placeId = "place1",
+            userId = "user2",
+            text = "Sim! A vista é incrível!",
+            date = System.currentTimeMillis() - 1800000
+        ),
+        Message(
+            messageId = 3,
+            placeId = "place1",
+            userId = "user1",
+            text = "Vou visitar amanhã então 😊",
+            date = System.currentTimeMillis()
+        )
+    )
+
+    PlaceChatContent(
+        navController = navController,
+        placeId = "place1",
+        placeName = "Torre dos Clérigos",
+        messages = mockMessages,
+        onSendMessage = {},
+        onDeleteMessage = {}
+    )
+}
+

@@ -8,15 +8,19 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
 import pt.ipp.estg.chatgrupo5.databasa.data.DirectMessage
@@ -167,3 +171,119 @@ fun DirectMessageItem(message: DirectMessage, isOwnMessage: Boolean) {
         }
     }
 }
+
+
+// Preview com dados mockados e a estrutura correta da classe DirectMessage
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Direct Chat Screen Preview")
+@Composable
+fun DirectChatScreenPreview() {
+    // 1. Definição de IDs para o mock
+    val currentUserId = "my_user_id"
+    val contactId = "contact_user_id"
+
+    // 2. Mock da lista de mensagens (COM A ESTRUTURA CORRETA)
+    val mockMessages = listOf(
+        DirectMessage(
+            messageId = 1,
+            senderId = contactId,
+            receiverId = currentUserId,
+            text = "Olá! Tudo bem?",
+            date = System.currentTimeMillis() - 60000 * 5, // 5 minutos atrás
+            isRead = true
+        ),
+        DirectMessage(
+            messageId = 2,
+            senderId = currentUserId,
+            receiverId = contactId,
+            text = "Olá! Tudo ótimo por aqui, e contigo?",
+            date = System.currentTimeMillis() - 60000 * 4,
+            isRead = true
+        ),
+        DirectMessage(
+            messageId = 3,
+            senderId = contactId,
+            receiverId = currentUserId,
+            text = "Também estou bem. Estava a pensar se querias ir ao café mais logo.",
+            date = System.currentTimeMillis() - 60000 * 3,
+            isRead = true
+        ),
+        DirectMessage(
+            messageId = 4,
+            senderId = currentUserId,
+            receiverId = contactId,
+            text = "Claro! Parece-me uma ótima ideia. 😊",
+            date = System.currentTimeMillis() - 60000 * 2,
+            isRead = false // Simular uma mensagem ainda não lida pelo destinatário
+        )
+    )
+
+    // 3. Mock do estado do campo de texto
+    var messageText by remember { mutableStateOf("") }
+    val navController = rememberNavController()
+
+    // 4. Recriação da UI com dados mock
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Nome do Contacto") }, // Nome do contacto mockado
+                navigationIcon = {
+                    IconButton(onClick = { /* Ação de voltar para a preview */ }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { /* Ação de enviar para a preview */ }
+            ) {
+                Icon(Icons.Default.Send, contentDescription = "Send")
+            }
+        }
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(horizontal = 16.dp)
+                .imePadding()
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Lista de mensagens com dados mock
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(mockMessages) { message ->
+                    DirectMessageItem(
+                        message = message,
+                        isOwnMessage = message.senderId == currentUserId
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Input de mensagem
+            OutlinedTextField(
+                value = messageText,
+                onValueChange = { messageText = it },
+                placeholder = { Text("Type a message...") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+

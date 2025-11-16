@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -164,6 +165,81 @@ fun ContactItem(
             // Botão de chat in-app
             IconButton(onClick = onChatClick) {
                 Icon(Icons.Default.MailOutline, contentDescription = "Chat", tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Contacts Screen - With Data")
+@Composable
+fun ContactsScreenWithDataPreview() {
+    //1. Mock de dados para a lista de contactos
+    val mockContacts = listOf(
+        Contact(id = "1", name = "Ana Silva", phoneNumber = "912345678"),
+        Contact(id = "2", name = "Bruno Costa", phoneNumber = "934567890"),
+        Contact(id = "3", name = "Carlos Martins", phoneNumber = null), // Simula um contacto sem número
+        Contact(id = "4", name = "Diana Reis", phoneNumber = "965678901")
+    )
+
+    // 2. Recriação da UI com dados mock, simulando que a permissão foi concedida
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Contacts") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(mockContacts) { contact ->
+                ContactItem(
+                    contact = contact,
+                    onCallClick = { /* Ações vazias na preview */ },
+                    onSmsClick = { /* Ações vazias na preview */ },
+                    onChatClick = { /* Ações vazias na preview */ }
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Contacts Screen - No Permission")
+@Composable
+fun ContactsScreenNoPermissionPreview() {
+    // 1. Recriação da UI simulando que a permissão NÃO foi concedida
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Contacts") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text("Contacts permission required")
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(onClick = { /* Ação vazia na preview */ }) {
+                Text("Grant Permission")
             }
         }
     }

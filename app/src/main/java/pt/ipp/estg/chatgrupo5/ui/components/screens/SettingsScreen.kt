@@ -7,16 +7,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
-
-@Composable
-fun SettingsScreenPreview() {
-    val navController = rememberNavController()
-    SettingsScreen(navController)
-}
 @Composable
 fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
@@ -69,3 +64,28 @@ fun LanguageSelector(selectedLanguage: String, onLanguageSelected: (String) -> U
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview(showBackground = true, name = "Settings Screen") // Adicione esta linha
+@Composable
+fun SettingsScreenPreview() {
+    val navController = rememberNavController() // Mock do NavController
+    // Como o SettingsScreen agora precisa do Scaffold, vamos envolvê-lo
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Settings") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            )
+        }
+    ) { contentPadding ->
+        // Passamos o padding para o ecrã para que o conteúdo não fique por baixo da barra
+        Box(modifier = Modifier.padding(contentPadding)) {
+            SettingsScreen(navController)
+        }
+    }
+}
+
