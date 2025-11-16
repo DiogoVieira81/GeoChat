@@ -55,9 +55,9 @@ fun PlacesScreen(navController: NavController) {
         )
     )
 
-    val places by viewModel.getAllPlaces().observeAsState(emptyList())
-    val categories by viewModel.getCategories().observeAsState(emptyList())
-    val isLoading by viewModel.isLoading.observeAsState(false)
+    val places by viewModel.places.observeAsState(emptyList())
+    val categories by viewModel.categories.observeAsState(emptyList())
+    val isLoading by viewModel.isLoading.observeAsState(false) ///problemas aqui
 
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf(false) }

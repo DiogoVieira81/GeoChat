@@ -67,7 +67,7 @@ fun CreateUserScreen(navController: NavController) {
     LaunchedEffect(true) {
         scope.launch {
             val db = AppDatabase.getDatabase(ctx)
-            val usersDb = db.getUserDao().getUsers()
+            val usersDb = db.getUserDao().getUsersList()
             usersDb?.let { users.addAll(it) }
         }
     }

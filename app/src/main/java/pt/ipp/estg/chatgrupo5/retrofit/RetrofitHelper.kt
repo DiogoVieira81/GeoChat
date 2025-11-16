@@ -24,7 +24,7 @@ object RetrofitHelper {
 
         return Retrofit.Builder()
             .baseUrl(baseURL)
-            .client(client) 
+            .client(client)
             .addConverterFactory(GsonConverterFactory.create(GsonBuilder().setLenient().create()))
             .build()
     }

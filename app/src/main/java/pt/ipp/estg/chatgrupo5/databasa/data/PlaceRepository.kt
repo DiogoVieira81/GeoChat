@@ -18,6 +18,15 @@ class PlaceRepository(
 
     private val api = RetrofitHelper.getInstance().create(PlacesAPI::class.java)
 
+    // 🔹 Retorna LiveData diretamente do DAO - atualiza automaticamente!
+    fun getAllPlaces(): LiveData<List<Place>> {
+        return placeDao.getPlaces()
+    }
+
+    fun getCategories(): LiveData<List<String>> {
+        return placeDao.getDistinctCategories()
+    }
+
     suspend fun fetchNearbyPlaces(radiusKm: Int = 20): List<Place> {
         Log.d("PlaceRepository", "🔍 Iniciando fetchNearbyPlaces...")
 
@@ -66,25 +75,13 @@ class PlaceRepository(
 
                 places
             } else {
-                Log.e("PlaceRepository", "❌ API Error: ${response.code()} - ${response.errorBody()?.string()}")
+                Log.e("PlaceRepository", "❌ API Error: ${response.code()}")
                 emptyList()
             }
         } catch (e: Exception) {
             Log.e("PlaceRepository", "❌ Exception ao buscar places", e)
             emptyList()
         }
-    }
-
-    fun getAllPlaces(): LiveData<List<Place>> = liveData(Dispatchers.IO) {
-        emit(placeDao.getPlaces())
-    }
-
-    fun getPlace(placeId: String): LiveData<Place?> = liveData(Dispatchers.IO) {
-        emit(placeDao.getOnePlace(placeId))
-    }
-
-    fun getCategories(): LiveData<List<String>> = liveData(Dispatchers.IO) {
-        emit(placeDao.getDistinctCategories())
     }
 
     suspend fun insertPlace(place: Place): Long {

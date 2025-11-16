@@ -43,21 +43,25 @@ fun CreatePlaceScreen(navController: NavController) {
     LaunchedEffect(true) {
         scope.launch {
             val db = AppDatabase.getDatabase(ctx)
-            val placesDb = db.getPlaceDao().getPlaces()
-            placesDb?.let { places.addAll(it) }
+            val placesDb = db.getPlaceDao().getPlacesList() // 🔹 Usa getPlacesList() em vez de getPlaces()
+            places.clear()
+            places.addAll(placesDb)
         }
     }
 
     Column(Modifier.fillMaxWidth()) {
-        InsertPlace(modifier = Modifier.fillMaxWidth()) { places.add(it) }
+        InsertPlace(modifier = Modifier.fillMaxWidth()) {
+            places.add(it)
+        }
         DisplayListPlace(
             places = places,
             onPlaceDeleted = { places.remove(it) },
             modifier = Modifier.fillMaxWidth()
         )
     }
+
     Button(onClick = {
-        navController.popBackStack() // Volta para a tela anterior
+        navController.popBackStack()
     }) {
         Text(text = "Back")
     }

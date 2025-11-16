@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.map
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
@@ -78,25 +79,23 @@ fun InsertMessage(
     var userId by remember { mutableStateOf("") }
     var text by remember { mutableStateOf("") }
 
-    // Listas de dados vindas do BD
-    val users = remember { mutableStateListOf<Pair<String, String>>() }   // (user_Id, name)
-    val places = remember { mutableStateListOf<Pair<String, String>>() }  // (place_Id, name)
+    val users = remember { mutableStateListOf<Pair<String, String>>() }
+    val places = remember { mutableStateListOf<Pair<String, String>>() }
 
-    // Controlo dos dropdowns
     var expandedUsers by remember { mutableStateOf(false) }
     var expandedPlaces by remember { mutableStateOf(false) }
 
-    // Carrega utilizadores e lugares da BD
+    // 🔹 Carrega dados usando suspend functions
     LaunchedEffect(Unit) {
         scope.launch {
             val db = AppDatabase.getDatabase(ctx)
-            val userList = db.getUserDao().getUsers()
-            val placeList = db.getPlaceDao().getPlaces()
+            val userList = db.getUserDao().getUsersList()
+            val placeList = db.getPlaceDao().getPlacesList()
 
             users.clear()
             places.clear()
 
-            users.addAll(userList.map { it.user_Id to it.name })
+            users.addAll(userList.map { it.user_Id to it.name }) //problemas aqui
             places.addAll(placeList.map { it.place_Id to it.name })
         }
     }
@@ -201,7 +200,7 @@ fun InsertMessage(
                             placeId = placeId,
                             userId = userId,
                             text = text,
-                            date = Date().time
+                            date = System.currentTimeMillis() // 🔹 Melhor usar System.currentTimeMillis()
                         )
 
                         val db = AppDatabase.getDatabase(ctx)

@@ -12,16 +12,11 @@ class PlacesViewModel(
     private val repository: PlaceRepository
 ) : ViewModel() {
 
+    val places: LiveData<List<Place>> = repository.getAllPlaces()
+    val categories: LiveData<List<String>> = repository.getCategories()
+
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
-
-    fun getAllPlaces(): LiveData<List<Place>> {
-        return repository.getAllPlaces()
-    }
-
-    fun getCategories(): LiveData<List<String>> {
-        return repository.getCategories()
-    }
 
     fun fetchNearbyPlaces() {
         viewModelScope.launch {

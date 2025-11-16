@@ -51,9 +51,9 @@ fun UsersScreen(navController: NavController) {
             val db = AppDatabase.getDatabase(ctx)
             val dao = db.getUserDao()
 
-            val usersDb = dao.getUsers()
+            val usersDb = dao.getUsersList()
             users.clear()
-            users.addAll(usersDb)
+            users.addAll(usersDb) //problemas aqui
         }
     }
 
@@ -153,14 +153,10 @@ fun UsersScreen(navController: NavController) {
                                     val deleted = dao.delete(user)
                                     if (deleted > 0) {
                                         // Atualiza lista e categorias diretamente do Room
-//                                    val updatedUsers = dao.getUsers()
-//                                    val updatedCategories = dao.getDistinctCategories()
-//
-//                                    users.clear()
-//                                    users.addAll(updatedUsers)
-//
-//                                    categories.clear()
-//                                    categories.addAll(updatedCategories)
+                                    val updatedUsers = dao.getUsersList()
+
+                                    users.clear()
+                                    users.addAll(updatedUsers)
                                     }
                                 }
                             }

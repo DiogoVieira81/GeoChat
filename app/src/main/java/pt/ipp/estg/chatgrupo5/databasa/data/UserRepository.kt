@@ -9,7 +9,7 @@ import pt.ipp.estg.chatgrupo5.databasa.data.UserDao
 class UserRepository(private val userDao: UserDao) {
 
     fun getAllUsers(): LiveData<List<User>> = liveData(Dispatchers.IO) {
-        emit(userDao.getUsers())
+        emit(userDao.getUsersList())
     }
 
     fun getUser(userId: String): LiveData<User?> = liveData(Dispatchers.IO) {
