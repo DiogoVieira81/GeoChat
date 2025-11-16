@@ -1,4 +1,4 @@
-package pt.ipp.estg.chatgrupo5.databasa.data
+package pt.ipp.estg.chatgrupo5.database
 
 import androidx.lifecycle.LiveData
 import androidx.room.Dao
@@ -12,21 +12,26 @@ import androidx.room.Update
 interface PlaceDao {
 
     @Query("select * from Place")
-    suspend fun getPlaces(): List<Place>
+    fun getPlaces(): LiveData<List<Place>>
+
+    @Query("select * from Place")
+    suspend fun getPlacesList(): List<Place>
 
     @Query("SELECT * FROM Place WHERE place_Id = :place_id LIMIT 1")
     suspend fun getOnePlace(place_id: String): Place?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(place:Place) : Long
+    suspend fun insert(place: Place): Long
 
     @Update
-    suspend fun update(place:Place)
+    suspend fun update(place: Place)
 
     @Delete
-    suspend fun delete(place:Place) : Int
+    suspend fun delete(place: Place): Int
 
-    // devolve todas as categorias únicas (sem repetição)
     @Query("SELECT DISTINCT categoria FROM Place ORDER BY categoria ASC")
-    suspend fun getDistinctCategories(): List<String>
+    fun getDistinctCategories(): LiveData<List<String>>
+
+    @Query("SELECT DISTINCT categoria FROM Place ORDER BY categoria ASC")
+    suspend fun getDistinctCategoriesList(): List<String>
 }

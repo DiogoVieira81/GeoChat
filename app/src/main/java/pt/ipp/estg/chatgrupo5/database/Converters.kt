@@ -1,4 +1,4 @@
-package pt.ipp.estg.chatgrupo5.databasa.data
+package pt.ipp.estg.chatgrupo5.database
 
 import android.net.Uri
 import androidx.room.TypeConverter

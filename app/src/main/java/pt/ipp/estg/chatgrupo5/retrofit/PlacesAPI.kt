@@ -11,8 +11,9 @@ interface PlacesAPI {
     suspend fun searchPlaces(
         @Query("categories") category: String,
         @Query("name") name: String? = null,
-        @Query("filter") filter: String? = null,
+        @Query("filter") filter: String,
         @Query("bias") bias: String? = null,
+        @Query("limit") limit: Int = 20,
         @Query("apiKey") apiKey: String = API_KEY
     ): Response<PlacesDataResponse>
 }

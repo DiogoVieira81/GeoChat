@@ -1,3 +1,31 @@
 <resources>
+    <string name="default_web_client_id" translatable="false">505118232447-qppn8pm2mpk1bhcham02b1fppmjmqpbi.apps.googleusercontent.com</string>
     <string name="app_name">ChatGrupo5</string>
+    <string name="places">Places</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="back">Back</string>
+    <string name="all_categories">All categories</string>
+    <string name="no_users_found">No users found</string>
+    <string name="filter_by_category">Filter by category</string>
+    <string name="info">Info</string>
+    <string name="delete">Delete</string>
+    <string name="profile">Profile</string>
+    <string name="name">Name</string>
+    <string name="bio">Bio</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit_perfil">Edit Profile</string>
+    <string name="place_leaderboard">Place Leaderboard</string>
+    <string name="no_data_available">No data available</string>
+    <string name="place_chat">Place chat</string>
+    <string name="user_list">User List</string>
+    <string name="send">Send</string>
+    <string name="welcome">Welcome</string>
+    <string name="login_image">Login image</string>
+    <string name="login_to_your_account">Login to your account</string>
+    <string name="email_address">Email address</string>
+    <string name="password">Password</string>
+    <string name="login">Login</string>
+    <string name="register">Register</string>
+    <string name="is_logged_in">Is logged in: </string>
 </resources>

@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.liveData
 import kotlinx.coroutines.Dispatchers
-import pt.ipp.estg.chatgrupo5.databasa.data.UserDao
-import pt.ipp.estg.chatgrupo5.databasa.data.UserWithMessageCount
+import pt.ipp.estg.chatgrupo5.database.UserDao
+import pt.ipp.estg.chatgrupo5.database.UserWithMessageCount
 
 class PlaceLeaderboardViewModel(
     private val userDao: UserDao

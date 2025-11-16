@@ -50,6 +50,8 @@ dependencies {
     implementation(libs.navigation.runtime.ktx)
     implementation(libs.navigation.compose)
     implementation(libs.androidx.compose.runtime.livedata)
+    implementation(libs.androidx.datastore.core)
+    implementation(libs.play.services.location)
     val room_version = "2.8.3"
 
     implementation("androidx.room:room-runtime:$room_version")
@@ -70,6 +72,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.navigation.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -77,4 +80,11 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    //MapBox
+    implementation("com.mapbox.maps:android:11.16.4")
+    implementation("com.mapbox.extension:maps-compose:11.16.4")
+
+    // Google Sign-In
+    implementation("com.google.android.gms:play-services-auth:21.4.0")
+    implementation(libs.firebase.auth.ktx)
 }

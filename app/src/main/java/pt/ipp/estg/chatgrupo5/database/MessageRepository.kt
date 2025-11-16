@@ -3,8 +3,8 @@ package pt.ipp.estg.chatgrupo5.repository
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.liveData
 import kotlinx.coroutines.Dispatchers
-import pt.ipp.estg.chatgrupo5.databasa.data.Message
-import pt.ipp.estg.chatgrupo5.databasa.data.MessageDao
+import pt.ipp.estg.chatgrupo5.database.Message
+import pt.ipp.estg.chatgrupo5.database.MessageDao
 
 class MessageRepository(private val messageDao: MessageDao) {
 

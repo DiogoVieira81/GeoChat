@@ -1,4 +1,4 @@
-package pt.ipp.estg.chatgrupo5.databasa.data
+package pt.ipp.estg.chatgrupo5.database
 
 import androidx.lifecycle.LiveData
 import androidx.room.Dao
@@ -11,8 +11,12 @@ import androidx.room.Update
 @Dao
 interface UserDao {
 
+    // UserDao
     @Query("select * from User")
-    suspend fun getUsers(): List<User>
+    fun getUsers(): LiveData<List<User>>
+
+    @Query("select * from User")
+    suspend fun getUsersList(): List<User>
 
     @Query("SELECT * FROM User WHERE user_Id = :user_id LIMIT 1")
     suspend fun getOneUser(user_id: String): User?

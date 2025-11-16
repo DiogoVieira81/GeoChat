@@ -25,7 +25,7 @@ enum class Destination(
     val contentDescription: String
 ) {
     PLACES(Routes.PLACES, "Places", Icons.Default.Place, "Places"),
-    USERS(Routes.LEADERBOARD, "Leaderboard", Icons.Default.Person, "Leaderboard"),
+    USERS(Routes.USERS, "Users", Icons.Default.Person, "Users"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

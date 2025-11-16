@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.liveData
 import kotlinx.coroutines.Dispatchers
-import pt.ipp.estg.chatgrupo5.databasa.data.User
-import pt.ipp.estg.chatgrupo5.databasa.data.UserDao
+import pt.ipp.estg.chatgrupo5.database.User
+import pt.ipp.estg.chatgrupo5.database.UserDao
 
 class MembersViewModel(
     private val userDao: UserDao
