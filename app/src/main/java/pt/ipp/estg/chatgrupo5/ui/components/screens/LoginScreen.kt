@@ -271,30 +271,33 @@ fun LoginScreen(navController: NavController) {
                 onClick = {
                     scope.launch {
                         try {
-                            isLoading = true
-                            errorMessage = null
-
                             val auth = Firebase.auth
-                            val result = auth.createUserWithEmailAndPassword(email, password).await()
+                            val db = Firebase.firestore
+                            val result = auth
+                                .createUserWithEmailAndPassword(email, password)
+                                .await()
 
-                            result.user?.let { firebaseUser ->
-                                //Adiciona ao Room
-                                val db = AppDatabase.getDatabase(ctx)
-                                val userDao = db.getUserDao()
+                            if (result != null && result.user?.isAnonymous == false) {
+                                val userId = result.user?.uid ?: ""
 
-                                val newUser = User(
-                                    user_Id = firebaseUser.uid,
-                                    name = email.substringBefore("@"),
-                                    bio = "Hello, I'm new to GeoChat!"
+
+                                val storeObj = hashMapOf(
+                                    "username" to email.substringBefore("@"),
+                                    "email" to email
                                 )
-                                userDao.insert(newUser)
 
-                                //Adiciona ao Firestore
-                                Firebase.firestore
-                                    .collection("profiles")
-                                    .document(firebaseUser.uid)
-                                    .set(mapOf("username" to email))
+                                db.collection("profiles")
+                                    .document(userId)
+                                    .set(storeObj)
                                     .await()
+
+                                val roomDb = AppDatabase.getDatabase(ctx)
+                                val newUser = User(
+                                    user_Id = userId,
+                                    name = email.substringBefore("@"),
+                                    bio = "Hello, I'm using GeoChat!"
+                                )
+                                roomDb.getUserDao().insert(newUser)
 
                                 navController.navigate(Routes.PLACES) {
                                     popUpTo(Routes.LOGIN) { inclusive = true }

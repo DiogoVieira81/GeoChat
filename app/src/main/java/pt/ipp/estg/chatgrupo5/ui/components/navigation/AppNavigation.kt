@@ -19,6 +19,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceLeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlacesScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ProfileScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.SettingsScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.UsersListScreen
 
 @Preview(showBackground = true)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,7 +30,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = Routes.PLACES
+        startDestination = Routes.LOGIN
     ) {
         composable(Routes.LOGIN) {
             LoginScreen(navController)
@@ -102,6 +103,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable(Routes.CONTACTS) {
             ContactsScreen(navController)
+        }
+
+        composable(Routes.USERS) {
+            UsersListScreen(navController)
         }
     }
 }

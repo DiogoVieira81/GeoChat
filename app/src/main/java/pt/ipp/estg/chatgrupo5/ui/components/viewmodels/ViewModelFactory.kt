@@ -40,6 +40,9 @@ class ViewModelFactory(
             modelClass.isAssignableFrom(DirectChatViewModel::class.java) -> {
                 DirectChatViewModel(directMessageRepository) as T
             }
+            modelClass.isAssignableFrom(UserViewModel::class.java) -> {
+                UserViewModel(userRepository) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class")
         }
     }
