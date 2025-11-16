@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -35,6 +36,7 @@ import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 import pt.ipp.estg.chatgrupo5.repository.UserRepository
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.MembersViewModel 
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
+import pt.ipp.estg.chatgrupo5.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,12 +62,12 @@ fun MembersScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Members") },
+                title = { stringResource(R.string.user_list) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back),
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
@@ -91,7 +93,7 @@ fun MembersScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("No members found")
+                    Text(text = stringResource(R.string.no_users_found))
                 }
             } else {
                 LazyColumn(

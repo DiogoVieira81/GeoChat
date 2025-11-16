@@ -9,11 +9,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mapbox.maps.extension.style.expressions.dsl.generated.string
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.User
@@ -23,6 +25,7 @@ import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 import pt.ipp.estg.chatgrupo5.repository.UserRepository
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ProfileViewModel
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
+import pt.ipp.estg.chatgrupo5.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,7 +60,7 @@ fun ProfileScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Profile") },
+                title = { Text(text = stringResource(id = R.string.profile)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -91,7 +94,7 @@ fun ProfileScreen() {
                             OutlinedTextField(
                                 value = editName,
                                 onValueChange = { editName = it },
-                                label = { Text("Name") },
+                                label = { Text(text = stringResource(id = R.string.name)) },
                                 modifier = Modifier.fillMaxWidth()
                             )
 
@@ -122,7 +125,7 @@ fun ProfileScreen() {
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Save")
+                                    Text(text = stringResource(R.string.save))
                                 }
 
                                 OutlinedButton(
@@ -133,7 +136,7 @@ fun ProfileScreen() {
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Cancel")
+                                    Text(text = stringResource(R.string.cancel))
                                 }
                             }
                         } else {
@@ -166,7 +169,7 @@ fun ProfileScreen() {
                                 onClick = { isEditing = true },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Edit Profile")
+                                Text(text = stringResource(R.string.edit_perfil))
                             }
                         }
                     }

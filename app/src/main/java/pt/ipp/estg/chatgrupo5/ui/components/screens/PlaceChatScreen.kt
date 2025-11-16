@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,6 +38,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlaceChatViewModel
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
 import java.text.SimpleDateFormat
 import java.util.*
+import pt.ipp.estg.chatgrupo5.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,7 +110,7 @@ fun PlaceChatScreen(
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Members") },
+                                    text = { stringResource(R.string.user_list) },
                                     onClick = {
                                         expanded = false
                                         navController.navigate(Routes.members(placeId))
@@ -134,7 +136,7 @@ fun PlaceChatScreen(
                         }
                     }
                 ) {
-                    Icon(Icons.Default.Send, contentDescription = "Send")
+                    Icon(Icons.Default.Send, contentDescription = stringResource(R.string.send))
                 }
             }
         ) { contentPadding ->
@@ -230,7 +232,7 @@ fun PlaceChatContent(
                     IconButton(onClick = {
                         navController.navigate(Routes.members(placeId))
                     }) {
-                        Icon(Icons.Default.Person, "Members")
+                        Icon(Icons.Default.Person, stringResource(R.string.user_list))
                     }
                 }
             )
@@ -269,7 +271,7 @@ fun PlaceChatContent(
                         messageText = ""
                     }
                 }) {
-                    Icon(Icons.Default.Send, "Send")
+                    Icon(Icons.Default.Send, stringResource(R.string.send))
                 }
             }
         }
