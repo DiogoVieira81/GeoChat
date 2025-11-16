@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ContactsScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.DirectChatScreen
+import pt.ipp.estg.chatgrupo5.ui.components.screens.HomeScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LoginScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
@@ -107,6 +108,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         composable(Routes.USERS) {
             UsersListScreen(navController)
+        }
+
+        composable(Routes.HOME) {
+            HomeScreen(navController)
         }
     }
 }

@@ -1,4 +1,4 @@
-package pt.ipp.estg.chatgrupo5.databasa.data
+package pt.ipp.estg.chatgrupo5.database
 
 data class UserWithMessageCount(
     val user_Id: String,

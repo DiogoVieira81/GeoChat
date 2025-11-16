@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import pt.ipp.estg.chatgrupo5.databasa.data.Message
+import pt.ipp.estg.chatgrupo5.database.Message
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 
 class PlaceChatViewModel(

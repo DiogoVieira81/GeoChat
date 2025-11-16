@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import pt.ipp.estg.chatgrupo5.databasa.data.DirectMessage
+import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 
 class DirectChatViewModel(

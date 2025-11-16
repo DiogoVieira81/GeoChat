@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
-import pt.ipp.estg.chatgrupo5.databasa.data.Place
+import pt.ipp.estg.chatgrupo5.database.AppDatabase
+import pt.ipp.estg.chatgrupo5.database.Place
 import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.repository.PlaceRepository

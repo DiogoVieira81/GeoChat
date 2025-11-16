@@ -80,6 +80,9 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    //MapBox
+    implementation("com.mapbox.maps:android:11.16.4")
+    implementation("com.mapbox.extension:maps-compose:11.16.4")
 
     // Google Sign-In
     implementation("com.google.android.gms:play-services-auth:21.4.0")

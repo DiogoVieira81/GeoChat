@@ -11,7 +11,6 @@ import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -24,8 +23,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.auth.UserSession
-import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
-import pt.ipp.estg.chatgrupo5.databasa.data.Message
+import pt.ipp.estg.chatgrupo5.database.AppDatabase
+import pt.ipp.estg.chatgrupo5.database.Message
 import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.repository.PlaceRepository

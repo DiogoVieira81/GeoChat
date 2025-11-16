@@ -8,7 +8,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
-import pt.ipp.estg.chatgrupo5.databasa.data.User
+import pt.ipp.estg.chatgrupo5.database.User
 import pt.ipp.estg.chatgrupo5.repository.UserRepository
 
 class UserViewModel(

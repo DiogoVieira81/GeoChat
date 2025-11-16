@@ -32,8 +32,8 @@ import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import pt.ipp.estg.chatgrupo5.R
-import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
-import pt.ipp.estg.chatgrupo5.databasa.data.User
+import pt.ipp.estg.chatgrupo5.database.AppDatabase
+import pt.ipp.estg.chatgrupo5.database.User
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 
 @Preview
@@ -42,6 +42,7 @@ fun LoginScreenPreview() {
     val navController = rememberNavController()
     LoginScreen(navController)
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(navController: NavController) {
@@ -90,7 +91,7 @@ fun LoginScreen(navController: NavController) {
                                 userDao.insert(newUser)
                             }
 
-                            navController.navigate(Routes.PLACES) {
+                            navController.navigate(Routes.HOME) {
                                 popUpTo(Routes.LOGIN) { inclusive = true }
                             }
                         }
@@ -108,18 +109,7 @@ fun LoginScreen(navController: NavController) {
         }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("GeoChat") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        }
-    ) { contentPadding ->
-
+    Scaffold() { contentPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

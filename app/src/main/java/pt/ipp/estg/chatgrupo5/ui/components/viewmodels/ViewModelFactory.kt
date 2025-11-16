@@ -2,7 +2,7 @@ package pt.ipp.estg.chatgrupo5.ui.components.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import pt.ipp.estg.chatgrupo5.databasa.data.UserDao
+import pt.ipp.estg.chatgrupo5.database.UserDao
 import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.repository.PlaceRepository

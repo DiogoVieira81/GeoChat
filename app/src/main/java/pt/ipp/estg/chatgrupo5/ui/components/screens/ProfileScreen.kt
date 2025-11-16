@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pt.ipp.estg.chatgrupo5.auth.UserSession
-import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
-import pt.ipp.estg.chatgrupo5.databasa.data.User
+import pt.ipp.estg.chatgrupo5.database.AppDatabase
+import pt.ipp.estg.chatgrupo5.database.User
 import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.repository.PlaceRepository

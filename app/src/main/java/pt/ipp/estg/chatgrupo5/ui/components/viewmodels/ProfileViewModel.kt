@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import pt.ipp.estg.chatgrupo5.databasa.data.User
+import pt.ipp.estg.chatgrupo5.database.User
 import pt.ipp.estg.chatgrupo5.repository.UserRepository
 
 class ProfileViewModel(

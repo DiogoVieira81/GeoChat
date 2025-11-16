@@ -25,8 +25,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
-import pt.ipp.estg.chatgrupo5.databasa.data.Place
-import pt.ipp.estg.chatgrupo5.databasa.data.AppDatabase
+import pt.ipp.estg.chatgrupo5.database.Place
+import pt.ipp.estg.chatgrupo5.database.AppDatabase
 
 @Preview(showBackground = true)
 @Composable

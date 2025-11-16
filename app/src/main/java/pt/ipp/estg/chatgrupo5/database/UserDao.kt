@@ -1,4 +1,4 @@
-package pt.ipp.estg.chatgrupo5.databasa.data
+package pt.ipp.estg.chatgrupo5.database
 
 import androidx.lifecycle.LiveData
 import androidx.room.Dao

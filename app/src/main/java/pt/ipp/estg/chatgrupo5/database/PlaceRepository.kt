@@ -3,10 +3,8 @@ package pt.ipp.estg.chatgrupo5.repository
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.liveData
-import kotlinx.coroutines.Dispatchers
-import pt.ipp.estg.chatgrupo5.databasa.data.Place
-import pt.ipp.estg.chatgrupo5.databasa.data.PlaceDao
+import pt.ipp.estg.chatgrupo5.database.Place
+import pt.ipp.estg.chatgrupo5.database.PlaceDao
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
 import pt.ipp.estg.chatgrupo5.retrofit.RetrofitHelper
 import pt.ipp.estg.chatgrupo5.ui.components.utils.LocationHelper
@@ -18,7 +16,6 @@ class PlaceRepository(
 
     private val api = RetrofitHelper.getInstance().create(PlacesAPI::class.java)
 
-    // 🔹 Retorna LiveData diretamente do DAO - atualiza automaticamente!
     fun getAllPlaces(): LiveData<List<Place>> {
         return placeDao.getPlaces()
     }
