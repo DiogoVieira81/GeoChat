@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
             ChatGrupo5Theme {
                 val authState = mainViewModel.authState.collectAsStateWithLifecycle().value
                 if (authState != AuthState.Loading) {
-                    AppNavigation(modifier = Modifier, authState = authState)
+                    AppNavigation(authState = authState)
                 }
             }
         }

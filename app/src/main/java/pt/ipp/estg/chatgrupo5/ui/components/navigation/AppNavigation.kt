@@ -25,7 +25,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.UsersListScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppNavigation(modifier: Modifier = Modifier, authState: AuthState) {
+fun AppNavigation(authState: AuthState) {
     val navController = rememberNavController()
 
     // check if the user is authenticated or not, if isn't it will start on the Login page
