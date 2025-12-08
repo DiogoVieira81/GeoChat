@@ -1,7 +1,6 @@
 package pt.ipp.estg.chatgrupo5.ui.components.maps
 
 import android.annotation.SuppressLint
-import android.graphics.drawable.Drawable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,25 +8,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.toBitmap
-import com.google.android.gms.location.*
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.mapbox.geojson.Point
-import com.mapbox.maps.MapView
 import com.mapbox.maps.MapboxExperimental
-import com.mapbox.maps.Style
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.Marker
 import com.mapbox.maps.extension.compose.rememberMapState
-import com.mapbox.maps.plugin.LocationPuck
-import com.mapbox.maps.plugin.annotation.annotations
-import com.mapbox.maps.plugin.annotation.generated.createPointAnnotationManager
 import com.mapbox.maps.plugin.gestures.generated.GesturesSettings
-import com.mapbox.maps.plugin.locationcomponent.location
-import pt.ipp.estg.chatgrupo5.R
-import pt.ipp.estg.chatgrupo5.database.Place
 
 @Composable
 @SuppressLint("MissingPermission")
@@ -46,7 +38,7 @@ fun MapBoxComponent(modifier: Modifier = Modifier) {
         }
     }
 
-    DisposableEffect(Unit){
+    DisposableEffect(Unit) {
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
 
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
@@ -54,7 +46,7 @@ fun MapBoxComponent(modifier: Modifier = Modifier) {
                 locationLat.value = validLocation.latitude
                 locationLng.value = validLocation.longitude
             }
-        }.addOnFailureListener{
+        }.addOnFailureListener {
             locationLat.value = 0.0
             locationLng.value = 0.0
         }
@@ -64,16 +56,16 @@ fun MapBoxComponent(modifier: Modifier = Modifier) {
             10000,
         ).setMinUpdateIntervalMillis(30000).build();
 
-        val locationCallback = object  : LocationCallback() {
+        val locationCallback = object : LocationCallback() {
             override fun onLocationResult(locations: LocationResult) {
-                for(location in locations.locations){
+                for (location in locations.locations) {
                     locationLat.value = location.latitude
                     locationLng.value = location.longitude
                 }
             }
         }
-        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback,null)
-        onDispose {  fusedLocationClient.removeLocationUpdates(locationCallback)  }
+        fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
+        onDispose { fusedLocationClient.removeLocationUpdates(locationCallback) }
     }
 
 ////    1. ligar ao PlaceRepository
@@ -82,14 +74,13 @@ fun MapBoxComponent(modifier: Modifier = Modifier) {
 
     if (locationLng.value == 0.0) {
         CircularProgressIndicator()
-    } else
-    {
+    } else {
         MapboxMap(
             mapViewportState = rememberMapViewportState {
-                setCameraOptions{
+                setCameraOptions {
                     zoom(16.0)
                     pitch(0.0)
-                    center(Point.fromLngLat(locationLng.value,locationLat.value))
+                    center(Point.fromLngLat(locationLng.value, locationLat.value))
                     bearing(0.0)
                     build()
                 }
@@ -99,7 +90,7 @@ fun MapBoxComponent(modifier: Modifier = Modifier) {
 //            precisa de repetir a criacao do marker para cada Place
             Marker(
                 text = "Nome do place",
-                point = Point.fromLngLat(locationLng.value,locationLat.value)
+                point = Point.fromLngLat(locationLng.value, locationLat.value)
             )
         }
     }

@@ -1,6 +1,15 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -8,11 +17,31 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,22 +52,17 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.auth.UserSession
-import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.Message
-import pt.ipp.estg.chatgrupo5.repository.DirectMessageRepository
-import pt.ipp.estg.chatgrupo5.repository.MessageRepository
-import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
-import pt.ipp.estg.chatgrupo5.repository.UserRepository
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.MyNavigationDrawerContent
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.MyTopAppBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.prepareNavigationDrawerItems
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlaceChatViewModel
-import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ViewModelFactory
 import java.text.SimpleDateFormat
-import java.util.*
-import pt.ipp.estg.chatgrupo5.R
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,23 +70,13 @@ fun PlaceChatScreen(
     navController: NavController,
     placeId: String = "default_place_id"
 ) {
-    val ctx = LocalContext.current
     val currentUserId = UserSession.currentUserId
 
     var expanded by remember { mutableStateOf(false) }
     var messageText by remember { mutableStateOf("") }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
-    val db = AppDatabase.getDatabase(ctx)
-    val viewModel: PlaceChatViewModel = viewModel(
-        factory = ViewModelFactory(
-            UserRepository(db.getUserDao()),
-            PlaceRepository(db.getPlaceDao(), ctx),
-            MessageRepository(db.getMessageDao()),
-            DirectMessageRepository(db.getDirectMessageDao()),
-            db.getUserDao(),
-        )
-    )
+    val viewModel: PlaceChatViewModel = viewModel()
 
     val messages by viewModel.getMessagesForPlace(placeId).observeAsState(emptyList())
     val scope = rememberCoroutineScope()
@@ -207,6 +221,7 @@ fun MessageItem(message: Message) {
         }
     }
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceChatContent(

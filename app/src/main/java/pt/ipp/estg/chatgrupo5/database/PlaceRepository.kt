@@ -1,95 +1,48 @@
-package pt.ipp.estg.chatgrupo5.repository
+package pt.ipp.estg.chatgrupo5.database
 
-import android.content.Context
-import android.util.Log
 import androidx.lifecycle.LiveData
-import pt.ipp.estg.chatgrupo5.database.Place
-import pt.ipp.estg.chatgrupo5.database.PlaceDao
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
-import pt.ipp.estg.chatgrupo5.retrofit.RetrofitHelper
-import pt.ipp.estg.chatgrupo5.ui.components.utils.LocationHelper
+import pt.ipp.estg.chatgrupo5.retrofit.PlacesDataResponse
+import retrofit2.Response
 
-class PlaceRepository(
-    private val placeDao: PlaceDao,
-    private val context: Context
-) {
+class PlaceRepository(val placeDao: PlaceDao, val restAPI: PlacesAPI) {
 
-    private val api = RetrofitHelper.getInstance().create(PlacesAPI::class.java)
-
-    fun getAllPlaces(): LiveData<List<Place>> {
+    fun getPlaces(): LiveData<List<Place>> {
         return placeDao.getPlaces()
+    }
+
+    fun getPlace(id: String): LiveData<Place> {
+        return placeDao.getOnePlace(id)
     }
 
     fun getCategories(): LiveData<List<String>> {
         return placeDao.getDistinctCategories()
     }
 
-    suspend fun fetchNearbyPlaces(radiusKm: Int = 20): List<Place> {
-        Log.d("PlaceRepository", "🔍 Iniciando fetchNearbyPlaces...")
-
-        val location = LocationHelper.getCurrentLocation(context)
-
-        if (location == null) {
-            Log.e("PlaceRepository", "❌ Localização é null, abortando")
-            return emptyList()
-        }
-
-        Log.d("PlaceRepository", "📍 Localização: ${location.latitude}, ${location.longitude}")
-
-        val radiusMeters = radiusKm * 1000
-        val filter = "circle:${location.longitude},${location.latitude},$radiusMeters"
-
-        Log.d("PlaceRepository", "🔍 Filter: $filter")
-
-        return try {
-            val response = api.searchPlaces(
-                category = "tourism,catering,entertainment,leisure,natural",
-                filter = filter
-            )
-
-            Log.d("PlaceRepository", "📡 Response code: ${response.code()}")
-
-            if (response.isSuccessful) {
-                val features = response.body()?.features
-                Log.d("PlaceRepository", "✅ Recebeu ${features?.size ?: 0} lugares")
-
-                val places = features?.map { feature ->
-                    Log.d("PlaceRepository", "📍 Place: ${feature.properties.name}")
-                    Place(
-                        place_Id = feature.properties.place_id,
-                        name = feature.properties.name ?: "Unknown",
-                        latitude = feature.properties.lat,
-                        longitude = feature.properties.lon,
-                        categoria = feature.properties.categories?.firstOrNull() ?: "General",
-                        photoUri = null
-                    )
-                } ?: emptyList()
-
-                // Salva no Room
-                places.forEach { placeDao.insert(it) }
-
-                Log.d("PlaceRepository", "💾 Salvou ${places.size} lugares no Room")
-
-                places
-            } else {
-                Log.e("PlaceRepository", "❌ API Error: ${response.code()}")
-                emptyList()
-            }
-        } catch (e: Exception) {
-            Log.e("PlaceRepository", "❌ Exception ao buscar places", e)
-            emptyList()
-        }
+    suspend fun insert(place: Place) {
+        placeDao.insert(place)
     }
 
-    suspend fun insertPlace(place: Place): Long {
-        return placeDao.insert(place)
-    }
-
-    suspend fun updatePlace(place: Place) {
+    suspend fun update(place: Place) {
         placeDao.update(place)
     }
 
-    suspend fun deletePlace(place: Place): Int {
-        return placeDao.delete(place)
+    suspend fun delete(place: Place) {
+        placeDao.delete(place)
+    }
+
+    suspend fun updatePlacesOnline(
+        category: String,
+        name: String? = null,
+        filter: String? = null,
+        bias: String? = null
+    ): Response<PlacesDataResponse> {
+
+        return restAPI.searchPlaces(
+            category = category,
+            name = name,
+            filter = filter,
+            bias = bias
+        )
     }
 }

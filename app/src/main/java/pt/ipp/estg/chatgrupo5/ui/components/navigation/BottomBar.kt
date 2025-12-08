@@ -10,12 +10,7 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 
 enum class Destination(
@@ -25,13 +20,14 @@ enum class Destination(
     val contentDescription: String
 ) {
     PLACES(Routes.PLACES, "Places", Icons.Default.Place, "Places"),
-    USERS(Routes.USERS, "Users", Icons.Default.Person, "Users"),
+    USERS(Routes.PEOPLE, "Users", Icons.Default.Person, "Users"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomBar(navController: NavController) {
-    var selectedDestination = Destination.entries.indexOfFirst { destination -> destination.route === navController.currentDestination!!.route }
+    var selectedDestination =
+        Destination.entries.indexOfFirst { destination -> destination.route === navController.currentDestination!!.route }
 
     NavigationBar(windowInsets = NavigationBarDefaults.windowInsets) {
         Destination.entries.forEachIndexed { index, destination ->

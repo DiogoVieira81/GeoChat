@@ -53,8 +53,9 @@ dependencies {
     implementation(libs.androidx.datastore.core)
     implementation(libs.play.services.location)
     implementation(libs.androidx.ui)
-    val room_version = "2.8.3"
 
+    // Add room
+    val room_version = "2.8.3"
     implementation("androidx.room:room-runtime:$room_version")
     ksp("androidx.room:room-compiler:$room_version")
     implementation("androidx.room:room-ktx:${room_version}")
@@ -81,7 +82,8 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-    //MapBox
+
+    // MapBox
     implementation("com.mapbox.maps:android:11.16.4")
     implementation("com.mapbox.extension:maps-compose:11.16.4")
 

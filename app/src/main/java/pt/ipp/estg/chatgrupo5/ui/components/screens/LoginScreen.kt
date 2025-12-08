@@ -1,5 +1,7 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
+import android.app.Activity
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -26,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -43,7 +46,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.firebase.Firebase
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import pt.ipp.estg.chatgrupo5.R
+import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.LoginState
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.LoginViewModel
 
@@ -56,6 +67,7 @@ fun LoginScreenPreview() {
         onEmailChanged = {},
         onPasswordChanged = {},
         onTogglePasswordVisibility = {},
+        onGoogleLoginSuccess = {}
     )
 }
 
@@ -63,13 +75,20 @@ fun LoginScreenPreview() {
 fun LoginScreen(navController: NavController, vm: LoginViewModel = viewModel()) {
     val state = vm.state.collectAsStateWithLifecycle()
 
+    val onGoogleLoginSuccess = {
+        navController.navigate(Routes.HOME) {
+            popUpTo(Routes.LOGIN) { inclusive = true }
+        }
+    }
+
     Login(
         state = state.value,
         onEmailChanged = vm::onEmailChanged,
         onPasswordChanged = vm::onPasswordChanged,
         onTogglePasswordVisibility = vm::onTogglePasswordVisibility,
         onLogin = vm::onLogin,
-        onRegister = vm::onRegister
+        onRegister = vm::onRegister,
+        onGoogleLoginSuccess = onGoogleLoginSuccess
     )
 }
 
@@ -80,9 +99,11 @@ fun Login(
     onTogglePasswordVisibility: () -> Unit,
     onPasswordChanged: (String) -> Unit,
     onLogin: () -> Unit,
-    onRegister: () -> Unit
+    onRegister: () -> Unit,
+    onGoogleLoginSuccess: () -> Unit
 ) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     //-------------------------------------------------------------
     // GOOGLE SIGN-IN - CONFIGURAÇÃO
@@ -100,44 +121,41 @@ fun Login(
     val googleLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-//        TODO: implement
-//        if (result.resultCode == Activity.RESULT_OK) {
-//            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
-//            try {
-//                val account = task.getResult(ApiException::class.java)
-//
-//                scope.launch {
-//                    try {
-//                        val credential = GoogleAuthProvider.getCredential(account.idToken, null)
-//                        val authResult = Firebase.auth.signInWithCredential(credential).await()
-//
-//                        authResult.user?.let { user ->
-//                            val db = Firebase.firestore
-//
-//                            // Criar/atualizar perfil no Firestore
-//                            db.collection("profiles")
-//                                .document(user.uid)
-//                                .set(
-//                                    hashMapOf(
-//                                        "username" to (user.displayName ?: "User"),
-//                                        "email" to (user.email ?: "")
-//                                    )
-//                                ).await()
-//
-//                            navController.navigate(Routes.HOME) {
-//                                popUpTo(Routes.LOGIN) { inclusive = true }
-//                            }
-//                        }
-//
-//                    } catch (e: Exception) {
-//                        Log.e("LoginScreen", "Erro no login Google", e)
-//                    }
-//                }
-//
-//            } catch (e: ApiException) {
-//                Log.e("LoginScreen", "Google Sign-In falhou", e)
-//            }
-//        }
+        if (result.resultCode == Activity.RESULT_OK) {
+            val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+            try {
+                val account = task.getResult(ApiException::class.java)
+
+                scope.launch {
+                    try {
+                        val credential = GoogleAuthProvider.getCredential(account.idToken, null)
+                        val authResult = Firebase.auth.signInWithCredential(credential).await()
+
+                        authResult.user?.let { user ->
+                            val db = Firebase.firestore
+
+                            // Criar/atualizar perfil no Firestore
+                            db.collection("profiles")
+                                .document(user.uid)
+                                .set(
+                                    hashMapOf(
+                                        "username" to (user.displayName ?: "User"),
+                                        "email" to (user.email ?: "")
+                                    )
+                                ).await()
+
+                            onGoogleLoginSuccess()
+                        }
+
+                    } catch (e: Exception) {
+                        Log.e("LoginScreen", "Erro no login Google", e)
+                    }
+                }
+
+            } catch (e: ApiException) {
+                Log.e("LoginScreen", "Google Sign-In falhou", e)
+            }
+        }
     }
 
     Surface(modifier = Modifier.fillMaxSize()) {

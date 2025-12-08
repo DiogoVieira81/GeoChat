@@ -11,14 +11,14 @@ import androidx.room.Update
 @Dao
 interface PlaceDao {
 
-    @Query("select * from Place")
+    @Query("SELECT * FROM Place")
     fun getPlaces(): LiveData<List<Place>>
 
-    @Query("select * from Place")
-    suspend fun getPlacesList(): List<Place>
-
     @Query("SELECT * FROM Place WHERE place_Id = :place_id LIMIT 1")
-    suspend fun getOnePlace(place_id: String): Place?
+    fun getOnePlace(place_id: String): LiveData<Place>
+
+    @Query("SELECT DISTINCT categoria FROM Place ORDER BY categoria ASC")
+    fun getDistinctCategories(): LiveData<List<String>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(place: Place): Long
@@ -28,10 +28,4 @@ interface PlaceDao {
 
     @Delete
     suspend fun delete(place: Place): Int
-
-    @Query("SELECT DISTINCT categoria FROM Place ORDER BY categoria ASC")
-    fun getDistinctCategories(): LiveData<List<String>>
-
-    @Query("SELECT DISTINCT categoria FROM Place ORDER BY categoria ASC")
-    suspend fun getDistinctCategoriesList(): List<String>
 }

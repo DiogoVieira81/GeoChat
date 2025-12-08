@@ -2,8 +2,6 @@ package pt.ipp.estg.chatgrupo5.ui.components.navigation
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,7 +10,7 @@ import androidx.navigation.navArgument
 import pt.ipp.estg.chatgrupo5.auth.AuthState
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ContactsScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.DirectChatScreen
-import pt.ipp.estg.chatgrupo5.ui.components.screens.HomeScreen
+import pt.ipp.estg.chatgrupo5.ui.home.HomeScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LoginScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
@@ -30,20 +28,21 @@ fun AppNavigation(authState: AuthState) {
 
     // check if the user is authenticated or not, if isn't it will start on the Login page
     val startDestination = when (authState) {
-        AuthState.Authenticated -> Routes.PLACES
+        AuthState.Authenticated -> Routes.HOME
         else -> Routes.LOGIN
     }
 
     NavHost(
         navController = navController,
+        route = Graphs.ROOT,
         startDestination = startDestination
     ) {
         composable(Routes.LOGIN) {
             LoginScreen(navController)
         }
 
-        composable(Routes.PLACES) {
-            PlacesScreen(navController)
+        composable(Routes.HOME) {
+            HomeScreen()
         }
 
         composable(
@@ -109,14 +108,6 @@ fun AppNavigation(authState: AuthState) {
 
         composable(Routes.CONTACTS) {
             ContactsScreen(navController)
-        }
-
-        composable(Routes.USERS) {
-            UsersListScreen(navController)
-        }
-
-        composable(Routes.HOME) {
-            HomeScreen(navController)
         }
     }
 }

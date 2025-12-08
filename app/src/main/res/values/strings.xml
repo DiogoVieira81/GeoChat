@@ -28,4 +28,6 @@
     <string name="login">Login</string>
     <string name="register">Register</string>
     <string name="is_logged_in">Is logged in: </string>
+    <string name="home_tab_places">Places</string>
+    <string name="home_tab_people">People</string>
 </resources>
