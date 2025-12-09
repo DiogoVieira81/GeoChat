@@ -45,4 +45,8 @@ class PlaceRepository(val placeDao: PlaceDao, val restAPI: PlacesAPI) {
             bias = bias
         )
     }
+
+    suspend fun deleteAll() {
+        placeDao.deleteAll()
+    }
 }

@@ -28,4 +28,7 @@ interface PlaceDao {
 
     @Delete
     suspend fun delete(place: Place): Int
+
+    @Query("DELETE FROM Place")
+    suspend fun deleteAll(): Int
 }

@@ -8,14 +8,14 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.PeopleScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlacesScreen
 
 @Composable
-fun HomeNavGraph(navController: NavHostController) {
+fun HomeNavGraph(rootNavController: NavHostController, navController: NavHostController) {
     NavHost(
         navController = navController,
         route = Graphs.HOME,
         startDestination = Routes.PLACES
     ) {
         composable(route = Routes.PLACES) {
-            PlacesScreen(navController = navController)
+            PlacesScreen(navController = rootNavController)
         }
 
         composable(route = Routes.PEOPLE) {

@@ -44,7 +44,7 @@ android {
 dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.databinding.adapters)
-    implementation (platform("com.google.firebase:firebase-bom:34.4.0"))
+    implementation(platform("com.google.firebase:firebase-bom:34.4.0"))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.navigation.runtime.ktx)
@@ -90,4 +90,7 @@ dependencies {
     // Google Sign-In
     implementation("com.google.android.gms:play-services-auth:21.4.0")
     implementation(libs.firebase.auth.ktx)
+
+    // Carregamento de imagens
+    implementation("io.coil-kt:coil-compose:2.6.0")
 }

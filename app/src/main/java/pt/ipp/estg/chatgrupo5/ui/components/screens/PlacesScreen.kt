@@ -29,6 +29,7 @@ import androidx.navigation.NavController
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.ui.components.maps.LocationUpdatesWithPermisions
 import pt.ipp.estg.chatgrupo5.ui.components.maps.MapBoxComponent
+import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlacesViewModel
 
 
@@ -101,26 +102,17 @@ fun PlacesScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // ------------------------- MAPA -------------------------
+        // Mapa
         LocationUpdatesWithPermisions {
             MapBoxComponent(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(370.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // ------------------------- BOTÃO VOLTAR -------------------------
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.back),
-                fontSize = 18.sp
+                    .height(370.dp),
+                places = filteredPlaces,
+                onLocationChanged = { lat, lon -> viewModel.getPlacesAround(lat, lon) },
+                onPlaceClick = {
+                    navController.navigate(route = Routes.placeChat(it.place_Id))
+                }
             )
         }
     }

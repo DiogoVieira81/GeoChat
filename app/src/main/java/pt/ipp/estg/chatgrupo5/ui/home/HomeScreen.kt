@@ -15,17 +15,20 @@ import pt.ipp.estg.chatgrupo5.ui.components.navigation.MyTopAppBar
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen()
+    HomeScreen(rootNavController = rememberNavController())
 }
 
 @Composable
-fun HomeScreen(navController: NavHostController = rememberNavController()) {
+fun HomeScreen(
+    rootNavController: NavHostController,
+    navController: NavHostController = rememberNavController()
+) {
     MyNavigationDrawer(navController = navController) { onOpenDrawer ->
         Scaffold(
             topBar = { MyTopAppBar(title = "GeoChat", onNavIconClick = onOpenDrawer) },
             bottomBar = { HomeBottomBar(navController = navController) }) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                HomeNavGraph(navController = navController)
+                HomeNavGraph(rootNavController = rootNavController, navController = navController)
             }
         }
     }

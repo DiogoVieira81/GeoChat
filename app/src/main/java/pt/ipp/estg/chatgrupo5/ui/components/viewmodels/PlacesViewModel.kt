@@ -30,6 +30,14 @@ class PlacesViewModel(application: Application) : AndroidViewModel(application) 
         return repository.getPlaces()
     }
 
+    fun getPlacesAround(lat: Double, lon: Double) {
+        // pequisa pelos novos lugares
+        updatePlacesOnline(
+            category = "accommodation,activity,airport,commercial,catering,emergencyeducation,childcare,entertainment,healthcare,heritage,leisure,naturaloffice,parking",
+            filter = "circle:$lon,$lat,10000"
+        )
+    }
+
     fun getOnePlace(id: String): LiveData<Place> {
         return repository.getPlace(id)
     }
@@ -69,6 +77,8 @@ class PlacesViewModel(application: Application) : AndroidViewModel(application) 
             val response = repository.updatePlacesOnline(category, name, filter, bias)
 
             if (response.isSuccessful) {
+                // remove todos os lugares antes de atualizar
+                repository.deleteAll()
 
                 val data = response.body()
                 var count = 0

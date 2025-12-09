@@ -38,6 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.R
+import pt.ipp.estg.chatgrupo5.ui.components.PlaceImage
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlaceLeaderboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,6 +49,7 @@ fun PlaceLeaderboardScreen(
 ) {
     val viewModel: PlaceLeaderboardViewModel = viewModel()
 
+    val place by viewModel.getPlace(placeId).observeAsState(null)
     val leaderboard by viewModel.getPlaceLeaderboard(placeId).observeAsState(emptyList())
 
     Scaffold(
@@ -78,6 +80,8 @@ fun PlaceLeaderboardScreen(
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(16.dp))
+
+            PlaceImage(imageUrl = place?.photoUri.toString())
 
             if (leaderboard.isEmpty()) {
                 Box(

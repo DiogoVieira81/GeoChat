@@ -42,7 +42,7 @@ fun AppNavigation(authState: AuthState) {
         }
 
         composable(Routes.HOME) {
-            HomeScreen()
+            HomeScreen(rootNavController = navController)
         }
 
         composable(
