@@ -24,6 +24,9 @@ import com.mapbox.maps.extension.compose.rememberMapState
 import com.mapbox.maps.plugin.gestures.generated.GesturesSettings
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.database.Place
+import androidx.compose.ui.graphics.Color
+
+
 
 @Composable
 @SuppressLint("MissingPermission")
@@ -48,6 +51,9 @@ fun MapBoxComponent(
     }
 
     val image = rememberIconImage(resourceId = R.drawable.red_marker)
+    val myLocationImage = rememberIconImage(
+        resourceId = com.mapbox.maps.plugin.locationcomponent.R.drawable.mapbox_user_icon
+    )
 
     DisposableEffect(Unit) {
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
@@ -100,10 +106,23 @@ fun MapBoxComponent(
             },
             mapState = mapState
         ) {
+            // localização atual
+            PointAnnotation(point = Point.fromLngLat(locationLng.value, locationLat.value)) {
+                iconImage = myLocationImage
+            }
+
+            // places - marcador vermelho
             places.forEach { place ->
                 // TODO: adicionar o place.name ao PointAnnotation
                 PointAnnotation(point = Point.fromLngLat(place.longitude, place.latitude)) {
                     iconImage = image
+
+                    textField = place.name
+                    textColor = Color.Black
+                    textHaloColor = Color.White
+                    textHaloWidth = 1.0
+                    textOffset = listOf(0.0, -2.0)
+
                     interactionsState.onClicked {
                         onPlaceClick(place)
                         true

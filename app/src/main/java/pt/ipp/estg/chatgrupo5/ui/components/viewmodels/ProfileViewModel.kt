@@ -28,4 +28,20 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             repository.updateUser(user)
         }
     }
+
+    fun createUserIfNotExists(uid: String, name: String?) {
+        viewModelScope.launch {
+            val exists = repository.getUserSync(uid)
+
+            if (exists == null) {
+                val newUser = User(
+                    user_Id = uid,
+                    name = name ?: "User",
+                    bio = ""
+                )
+                repository.insertUser(newUser)
+            }
+        }
+    }
+
 }

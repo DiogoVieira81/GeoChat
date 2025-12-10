@@ -56,4 +56,7 @@ interface UserDao {
     ORDER BY messageCount DESC
 """)
     suspend fun getUsersWithMessageCountByPlace(placeId: String): List<UserWithMessageCount>
+
+    @Query("SELECT * FROM user WHERE user_Id = :userId LIMIT 1")
+    suspend fun getUserSync(userId: String): User?
 }

@@ -1,6 +1,7 @@
 package pt.ipp.estg.chatgrupo5.ui.components.viewmodels
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -9,6 +10,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.auth.AuthRepository
 import pt.ipp.estg.chatgrupo5.auth.AuthResult
+import pt.ipp.estg.chatgrupo5.database.AppDatabase
+import pt.ipp.estg.chatgrupo5.database.User
+import pt.ipp.estg.chatgrupo5.repository.UserRepository
 
 data class LoginState(
     val email: String = "",
@@ -23,11 +27,18 @@ data class LoginState(
         get() = emailError == null && passwordError == null && email.isNotBlank() && password.isNotBlank()
 }
 
-class LoginViewModel : ViewModel() {
+class LoginViewModel(application: Application) : AndroidViewModel(application) {
+
     private val _state = MutableStateFlow(LoginState())
     val state: StateFlow<LoginState> = _state.asStateFlow()
 
     private val authRepository = AuthRepository()
+    private val userRepository: UserRepository
+
+    init {
+        val db = AppDatabase.getDatabase(application)
+        userRepository = UserRepository(db.getUserDao())
+    }
 
     fun onEmailChanged(email: String) {
         _state.update { it.copy(email = email, emailError = null) }
@@ -81,7 +92,18 @@ class LoginViewModel : ViewModel() {
                 _state.update { it.copy(isLoading = false, loginError = result.message) }
             }
 
-            is AuthResult.Success -> Unit
+            is AuthResult.Success -> {
+
+                // ⭐ Inserir automaticamente no Room
+                val localUser = User(
+                    user_Id = result.user.uid,        // Firebase UID
+                    name = result.user.email ?: "",   // Usar email como nome inicial
+                    bio = ""                           // Bio vazia
+                )
+                userRepository.insertUser(localUser)
+
+                _state.update { it.copy(isLoading = false) }
+            }
         }
     }
 
@@ -93,7 +115,18 @@ class LoginViewModel : ViewModel() {
                 _state.update { it.copy(isLoading = false, loginError = result.message) }
             }
 
-            is AuthResult.Success -> Unit
+            is AuthResult.Success -> {
+
+                // ⭐ Criar também no Room após registo
+                val localUser = User(
+                    user_Id = result.user.uid,
+                    name = result.user.email ?: "",
+                    bio = ""
+                )
+                userRepository.insertUser(localUser)
+
+                _state.update { it.copy(isLoading = false) }
+            }
         }
     }
 }

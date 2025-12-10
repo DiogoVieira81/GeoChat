@@ -38,7 +38,7 @@ fun MyNavigationDrawer(
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = false,
+        gesturesEnabled = false,// se false blokeia o Drawer
         drawerContent = {
             MyNavigationDrawerContent(
                 drawerItemList = drawerItemList,

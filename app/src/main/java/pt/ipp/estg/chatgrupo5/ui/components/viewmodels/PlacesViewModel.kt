@@ -34,6 +34,7 @@ class PlacesViewModel(application: Application) : AndroidViewModel(application) 
         // pequisa pelos novos lugares
         updatePlacesOnline(
             category = "accommodation,activity,airport,commercial,catering,emergencyeducation,childcare,entertainment,healthcare,heritage,leisure,naturaloffice,parking",
+           // category = "",
             filter = "circle:$lon,$lat,10000"
         )
     }

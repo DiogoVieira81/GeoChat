@@ -16,6 +16,10 @@ class UserRepository(private val userDao: UserDao) {
         emit(userDao.getOneUser(userId))
     }
 
+    suspend fun getUserSync(userId: String): User? {
+        return userDao.getUserSync(userId)
+    }
+
     suspend fun insertUser(user: User): Long {
         return userDao.insert(user)
     }

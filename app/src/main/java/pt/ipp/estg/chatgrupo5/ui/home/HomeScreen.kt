@@ -23,7 +23,7 @@ fun HomeScreen(
     rootNavController: NavHostController,
     navController: NavHostController = rememberNavController()
 ) {
-    MyNavigationDrawer(navController = navController) { onOpenDrawer ->
+    MyNavigationDrawer(navController = rootNavController) { onOpenDrawer ->
         Scaffold(
             topBar = { MyTopAppBar(title = "GeoChat", onNavIconClick = onOpenDrawer) },
             bottomBar = { HomeBottomBar(navController = navController) }) { innerPadding ->
