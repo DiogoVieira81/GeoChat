@@ -1,57 +1,40 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.auth.UserSession
-import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.DirectChatViewModel
 import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.util.*
 
+/**
+ * Tela de chat direto entre dois utilizadores usando LiveData (conforme pedido pelo professor).
+ * Usa Firebase Firestore para sincronização em tempo real.
+ *
+ * @param navController Navegação
+ * @param contactId ID do contacto com quem estamos a conversar
+ * @param contactName Nome do contacto (para mostrar no topo)
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DirectChatScreen(
@@ -62,17 +45,52 @@ fun DirectChatScreen(
     val ctx = LocalContext.current
     val currentUserId = UserSession.currentUserId
 
+    // Estado local do input de texto
     var messageText by remember { mutableStateOf("") }
 
-    val db = AppDatabase.getDatabase(ctx)
+    // ViewModel para gerir mensagens
     val viewModel: DirectChatViewModel = viewModel()
 
+    // ✅ USAR LiveData com observeAsState() (conforme pedido pelo professor)
     val messages by viewModel.getConversation(currentUserId, contactId).observeAsState(emptyList())
+    val isLoading by viewModel.isLoading.observeAsState(false)
+    val errorMessage by viewModel.errorMessage.observeAsState()
+
+    // Lista de scroll para auto-scroll quando chega nova mensagem
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+
+    // Auto-scroll para o fundo quando chegam novas mensagens
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            coroutineScope.launch {
+                listState.animateScrollToItem(messages.size - 1)
+            }
+        }
+    }
+
+    // Mostrar Snackbar com erro, se houver
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let { error ->
+            snackbarHostState.showSnackbar(
+                message = error,
+                duration = SnackbarDuration.Short
+            )
+            viewModel.clearError()
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(contactName) },
+                title = {
+                    Column {
+                        Text(contactName)
+                        // Mostrar indicador de "online" (pode implementar depois)
+                        // Text("Online", fontSize = 12.sp, color = Color.Green)
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
@@ -88,22 +106,30 @@ fun DirectChatScreen(
                 )
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    if (messageText.isNotBlank()) {
+                    if (messageText.isNotBlank() && !isLoading) {
                         val newMessage = DirectMessage(
                             senderId = currentUserId,
                             receiverId = contactId,
-                            text = messageText,
+                            text = messageText.trim(),
                             date = System.currentTimeMillis()
                         )
                         viewModel.sendMessage(newMessage)
-                        messageText = ""
+                        messageText = "" // Limpar input após enviar
                     }
                 }
             ) {
-                Icon(Icons.Default.Send, contentDescription = stringResource(R.string.send))
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                } else {
+                    Icon(Icons.Default.Send, contentDescription = stringResource(R.string.send))
+                }
             }
         }
     ) { contentPadding ->
@@ -113,40 +139,92 @@ fun DirectChatScreen(
                 .fillMaxSize()
                 .padding(contentPadding)
                 .padding(horizontal = 16.dp)
-                .imePadding()
+                .imePadding() // Ajustar quando teclado aparece
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Lista de mensagens
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(messages) { message ->
-                    DirectMessageItem(
-                        message = message,
-                        isOwnMessage = message.senderId == currentUserId
-                    )
+            // ✅ LISTA DE MENSAGENS
+            if (messages.isEmpty()) {
+                // Estado vazio - primeira mensagem
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = Icons.Default.Send,
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Nenhuma mensagem ainda.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                        Text(
+                            text = "Envia a primeira mensagem! 👋",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(messages, key = { it.messageId }) { message ->
+                        DirectMessageItem(
+                            message = message,
+                            isOwnMessage = message.senderId == currentUserId,
+                            onLongPress = {
+                                // Opcional: adicionar menu de contexto para apagar, copiar, etc.
+                            }
+                        )
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Input de mensagem
-            OutlinedTextField(
-                value = messageText,
-                onValueChange = { messageText = it },
-                placeholder = { Text("Type a message...") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            // ✅ INPUT DE MENSAGEM
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedTextField(
+                    value = messageText,
+                    onValueChange = { messageText = it },
+                    placeholder = { Text("Escreve uma mensagem...") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                    enabled = !isLoading,
+                    maxLines = 4,
+                    shape = MaterialTheme.shapes.medium
+                )
+            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
 
+/**
+ * Item individual de mensagem.
+ * Mostra o texto, hora e alinhamento diferente para mensagens enviadas vs recebidas.
+ */
 @Composable
-fun DirectMessageItem(message: DirectMessage, isOwnMessage: Boolean) {
+fun DirectMessageItem(
+    message: DirectMessage,
+    isOwnMessage: Boolean,
+    onLongPress: () -> Unit = {}
+) {
     val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     val timeString = dateFormat.format(Date(message.date))
 
@@ -157,144 +235,63 @@ fun DirectMessageItem(message: DirectMessage, isOwnMessage: Boolean) {
         Card(
             modifier = Modifier.widthIn(max = 280.dp),
             colors = CardDefaults.cardColors(
-                containerColor = if (isOwnMessage)
+                containerColor = if (isOwnMessage) {
                     MaterialTheme.colorScheme.primaryContainer
-                else
+                } else {
                     MaterialTheme.colorScheme.surfaceVariant
+                }
             ),
             elevation = CardDefaults.cardElevation(2.dp)
         ) {
             Column(
                 modifier = Modifier.padding(12.dp)
             ) {
+                // Texto da mensagem
                 Text(
                     text = message.text,
-                    fontSize = 16.sp
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (isOwnMessage) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
+
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = timeString,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.align(Alignment.End)
-                )
-            }
-        }
-    }
-}
 
+                // Hora + indicador de "lido"
+                Row(
+                    modifier = Modifier.align(Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = timeString,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isOwnMessage) {
+                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        }
+                    )
 
-// Preview com dados mockados e a estrutura correta da classe DirectMessage
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true, name = "Direct Chat Screen Preview")
-@Composable
-fun DirectChatScreenPreview() {
-    // 1. Definição de IDs para o mock
-    val currentUserId = "my_user_id"
-    val contactId = "contact_user_id"
-
-    // 2. Mock da lista de mensagens (COM A ESTRUTURA CORRETA)
-    val mockMessages = listOf(
-        DirectMessage(
-            messageId = 1,
-            senderId = contactId,
-            receiverId = currentUserId,
-            text = "Olá! Tudo bem?",
-            date = System.currentTimeMillis() - 60000 * 5, // 5 minutos atrás
-            isRead = true
-        ),
-        DirectMessage(
-            messageId = 2,
-            senderId = currentUserId,
-            receiverId = contactId,
-            text = "Olá! Tudo ótimo por aqui, e contigo?",
-            date = System.currentTimeMillis() - 60000 * 4,
-            isRead = true
-        ),
-        DirectMessage(
-            messageId = 3,
-            senderId = contactId,
-            receiverId = currentUserId,
-            text = "Também estou bem. Estava a pensar se querias ir ao café mais logo.",
-            date = System.currentTimeMillis() - 60000 * 3,
-            isRead = true
-        ),
-        DirectMessage(
-            messageId = 4,
-            senderId = currentUserId,
-            receiverId = contactId,
-            text = "Claro! Parece-me uma ótima ideia. 😊",
-            date = System.currentTimeMillis() - 60000 * 2,
-            isRead = false // Simular uma mensagem ainda não lida pelo destinatário
-        )
-    )
-
-    // 3. Mock do estado do campo de texto
-    var messageText by remember { mutableStateOf("") }
-    val navController = rememberNavController()
-
-    // 4. Recriação da UI com dados mock
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Nome do Contacto") }, // Nome do contacto mockado
-                navigationIcon = {
-                    IconButton(onClick = { /* Ação de voltar para a preview */ }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onPrimary
+                    // ✅ Indicador de "lido" (dois checks azuis)
+                    if (isOwnMessage && message.isRead) {
+                        Text(
+                            text = "✓✓",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    } else if (isOwnMessage) {
+                        Text(
+                            text = "✓",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.4f)
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { /* Ação de enviar para a preview */ }
-            ) {
-                Icon(Icons.Default.Send, contentDescription = "Send")
-            }
-        }
-    ) { contentPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(contentPadding)
-                .padding(horizontal = 16.dp)
-                .imePadding()
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Lista de mensagens com dados mock
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(mockMessages) { message ->
-                    DirectMessageItem(
-                        message = message,
-                        isOwnMessage = message.senderId == currentUserId
-                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Input de mensagem
-            OutlinedTextField(
-                value = messageText,
-                onValueChange = { messageText = it },
-                placeholder = { Text("Type a message...") },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
-

@@ -106,8 +106,13 @@ fun AppNavigation(authState: AuthState) {
             SettingsScreen(navController)
         }
 
+//        composable(Routes.USERS_LIST) {
+//            UsersListScreen(navController)
+//        }
+
         composable(Routes.CONTACTS) {
             ContactsScreen(navController)
         }
+
     }
 }

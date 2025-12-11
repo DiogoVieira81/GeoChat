@@ -46,67 +46,47 @@ import pt.ipp.estg.chatgrupo5.ui.components.navigation.BottomBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.UserViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UsersListScreen(navController: NavController) {
     val currentUserId = UserSession.currentUserId
-
     val viewModel: UserViewModel = viewModel()
-
     val users by viewModel.users.observeAsState(emptyList())
 
     LaunchedEffect(Unit) {
-        viewModel.syncUsersFromFirebase()  //Aqui está bem???
+        viewModel.syncUsersFromFirebase()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(text = stringResource(R.string.user_list)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        },
-        bottomBar = {
-            BottomBar(navController = navController)
-        }
-    ) { paddingValues ->
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (users.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = stringResource(R.string.no_users_found))
-                }
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    items(users.filter { it.user_Id != currentUserId }) { user ->
-                        UserListItem(
-                            user = user,
-                            onClick = {
-                                navController.navigate(Routes.directChat(user.user_Id, user.name))
-                            }
-                        )
-                    }
+        if (users.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = stringResource(R.string.no_users_found))
+            }
+        } else {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                items(users.filter { it.user_Id != currentUserId }) { user ->
+                    UserListItem(
+                        user = user,
+                        onClick = {
+                            navController.navigate(Routes.directChat(user.user_Id, user.name))
+                        }
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
@@ -156,14 +136,12 @@ fun UserListItem(
 @Preview(showBackground = true, name = "Users List Screen - With Data")
 @Composable
 fun UsersListScreenPreview() {
-    // 1. Mock de dados com a estrutura correta da classe User
     val mockUsers = listOf(
         User(user_Id = "1", name = "Alice", bio = "Designer and coffee enthusiast"),
         User(user_Id = "2", name = "Bob", bio = "Mobile developer living in Porto"),
         User(user_Id = "3", name = "Carla", bio = "Loves hiking and exploring new places")
     )
 
-    // 2. Mock do NavController
     val navController = rememberNavController()
 
     Scaffold(
@@ -177,8 +155,6 @@ fun UsersListScreenPreview() {
             )
         }
     ) { paddingValues ->
-
-        // 3. Recriação da UI interna com dados mock
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -194,7 +170,7 @@ fun UsersListScreenPreview() {
                 items(mockUsers) { user ->
                     UserListItem(
                         user = user,
-                        onClick = { /* Ação de clique vazia para a preview */ }
+                        onClick = { }
                     )
                 }
             }
@@ -203,7 +179,6 @@ fun UsersListScreenPreview() {
         }
     }
 }
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview(showBackground = true, name = "Users List Screen - No Data")
@@ -225,7 +200,6 @@ fun UsersListScreenEmptyPreview() {
             BottomBar(navController = navController)
         }
     ) { paddingValues ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -234,7 +208,6 @@ fun UsersListScreenEmptyPreview() {
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Simula o estado de lista vazia
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -244,4 +217,3 @@ fun UsersListScreenEmptyPreview() {
         }
     }
 }
-

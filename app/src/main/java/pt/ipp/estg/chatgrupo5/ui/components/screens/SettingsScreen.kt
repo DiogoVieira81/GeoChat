@@ -2,23 +2,24 @@ package pt.ipp.estg.chatgrupo5.ui.components.screens
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
+
 @Composable
 fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("QUIZZ_PREFS", Context.MODE_PRIVATE)
-
-
     var selectedLanguage by remember { mutableStateOf(prefs.getString("LANGUAGE", "PT") ?: "PT") }
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -26,11 +27,8 @@ fun SettingsScreen(navController: NavController) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // Título
         Text("Definições da aplicação", style = MaterialTheme.typography.titleLarge)
 
-
-        // Seleção de Idioma
         LanguageSelector(
             selectedLanguage = selectedLanguage,
             onLanguageSelected = { lang ->
@@ -38,10 +36,79 @@ fun SettingsScreen(navController: NavController) {
                 prefs.edit().putString("LANGUAGE", lang).apply()
             }
         )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // ============ BOTÃO DE LOGOUT ============
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer
+            )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "Conta",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Firebase.auth.currentUser?.email?.let { email ->
+                    Text(
+                        text = "Sessão: $email",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                Button(
+                    onClick = { showLogoutDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Icon(Icons.Default.ExitToApp, contentDescription = "Logout")
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Terminar Sessão")
+                }
+            }
+        }
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Terminar Sessão") },
+            text = { Text("Tens a certeza que queres fazer logout?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        Firebase.auth.signOut()
+                        navController.navigate(Routes.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                        showLogoutDialog = false
+                    }
+                ) {
+                    Text("Sim, sair")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
-
-
 
 @Composable
 fun LanguageSelector(selectedLanguage: String, onLanguageSelected: (String) -> Unit) {
@@ -64,28 +131,3 @@ fun LanguageSelector(selectedLanguage: String, onLanguageSelected: (String) -> U
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true, name = "Settings Screen") // Adicione esta linha
-@Composable
-fun SettingsScreenPreview() {
-    val navController = rememberNavController() // Mock do NavController
-    // Como o SettingsScreen agora precisa do Scaffold, vamos envolvê-lo
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
-            )
-        }
-    ) { contentPadding ->
-        // Passamos o padding para o ecrã para que o conteúdo não fique por baixo da barra
-        Box(modifier = Modifier.padding(contentPadding)) {
-            SettingsScreen(navController)
-        }
-    }
-}
-
