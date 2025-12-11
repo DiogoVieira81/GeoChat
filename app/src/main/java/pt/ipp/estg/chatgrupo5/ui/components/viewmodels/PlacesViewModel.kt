@@ -33,8 +33,7 @@ class PlacesViewModel(application: Application) : AndroidViewModel(application) 
     fun getPlacesAround(lat: Double, lon: Double) {
         // pequisa pelos novos lugares
         updatePlacesOnline(
-            category = "accommodation,activity,airport,commercial,catering,emergencyeducation,childcare,entertainment,healthcare,heritage,leisure,naturaloffice,parking",
-           // category = "",
+            category = "accommodation,activity,airport,commercial,catering,emergency,education,childcare,entertainment,healthcare,heritage,leisure,natural,office,parking",
             filter = "circle:$lon,$lat,10000"
         )
     }
