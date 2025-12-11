@@ -1,6 +1,7 @@
 package pt.ipp.estg.chatgrupo5.database
 
 
+import androidx.lifecycle.LiveData
 import androidx.room.*
 
 @Dao
@@ -12,7 +13,7 @@ interface MessageDao {
 
     // Lista mensagens por lugar
     @Query("SELECT * FROM Message WHERE placeId = :placeId ORDER BY date ASC")
-    suspend fun getMessagesByPlace(placeId: String): List<Message>
+    fun getMessagesByPlace(placeId: String): LiveData<List<Message>>
 
     // Lista mensagens por utilizador
     @Query("SELECT * FROM Message WHERE userId = :userId ORDER BY date ASC")
