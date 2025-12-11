@@ -3,6 +3,7 @@ package pt.ipp.estg.chatgrupo5.ui.components.viewmodels
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,7 +38,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         val db = AppDatabase.getDatabase(application)
-        userRepository = UserRepository(db.getUserDao())
+        val firestore = FirebaseFirestore.getInstance()
+        userRepository = UserRepository(db.getUserDao(), firestore)
     }
 
     fun onEmailChanged(email: String) {
@@ -93,12 +95,11 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             is AuthResult.Success -> {
-
-                // ⭐ Inserir automaticamente no Room
                 val localUser = User(
-                    user_Id = result.user.uid,        // Firebase UID
-                    name = result.user.email ?: "",   // Usar email como nome inicial
-                    bio = ""                           // Bio vazia
+                    user_Id = result.user.uid,
+                    name = result.user.email ?: "",
+                    email = result.user.email ?: "",
+                    bio = ""
                 )
                 userRepository.insertUser(localUser)
 
@@ -116,11 +117,10 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             is AuthResult.Success -> {
-
-                // ⭐ Criar também no Room após registo
                 val localUser = User(
                     user_Id = result.user.uid,
                     name = result.user.email ?: "",
+                    email = result.user.email ?: "",
                     bio = ""
                 )
                 userRepository.insertUser(localUser)

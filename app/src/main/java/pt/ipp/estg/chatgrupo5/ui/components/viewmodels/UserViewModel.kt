@@ -20,28 +20,10 @@ class UserViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val db = AppDatabase.getDatabase(application)
         val userDao = db.getUserDao()
-        repository = UserRepository(userDao)
+        val firestore = Firebase.firestore
+        repository = UserRepository(userDao, firestore)
     }
 
     val users: LiveData<List<User>> = repository.getAllUsers()
 
-    fun syncUsersFromFirebase() {
-        viewModelScope.launch {
-            try {
-                val db = Firebase.firestore
-                val snapshot = db.collection("users").get().await()
-
-                snapshot.documents.forEach { doc ->
-                    val userId = doc.id
-                    val name = doc.getString("name") ?: "Unknown"
-                    val bio = doc.getString("bio") ?: ""
-
-                    val user = User(userId, name, bio)
-                    repository.insertUser(user)
-                }
-            } catch (e: Exception) {
-                Log.e("UserViewModel", "Erro ao sincronizar users", e)
-            }
-        }
-    }
 }

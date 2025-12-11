@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class User(
     @PrimaryKey
     val user_Id: String,
+    val email: String,
     val name: String,
     val bio: String,
     //val photoUri: Uri? = null

@@ -41,6 +41,7 @@ fun ProfileScreen() {
     LaunchedEffect(currentUserId) {
         viewModel.createUserIfNotExists(
             uid = currentUserId,
+            email = email,
             name = email
         )
     }
@@ -158,12 +159,20 @@ fun ProfileScreen() {
 
                         // === MODO VISUALIZAÇÃO ===
 
-                        Text("Name:", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                        Text(
+                            "Name:",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
                         Text(profile.name, fontSize = 20.sp)
 
                         Spacer(modifier = Modifier.height(16.dp))
 
-                        Text("Bio:", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                        Text(
+                            "Bio:",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
                         Text(profile.bio, fontSize = 16.sp)
 
                         Spacer(modifier = Modifier.height(24.dp))

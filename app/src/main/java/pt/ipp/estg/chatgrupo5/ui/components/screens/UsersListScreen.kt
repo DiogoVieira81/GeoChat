@@ -53,7 +53,8 @@ fun UsersListScreen(navController: NavController) {
     val users by viewModel.users.observeAsState(emptyList())
 
     LaunchedEffect(Unit) {
-        viewModel.syncUsersFromFirebase()
+        // TODO: carregar apenas users com quem já trocamos mensagens
+        // viewModel.syncUsersFromFirebase()
     }
 
     Column(
@@ -137,9 +138,24 @@ fun UserListItem(
 @Composable
 fun UsersListScreenPreview() {
     val mockUsers = listOf(
-        User(user_Id = "1", name = "Alice", bio = "Designer and coffee enthusiast"),
-        User(user_Id = "2", name = "Bob", bio = "Mobile developer living in Porto"),
-        User(user_Id = "3", name = "Carla", bio = "Loves hiking and exploring new places")
+        User(
+            user_Id = "1",
+            email = "user1@example.com",
+            name = "Alice",
+            bio = "Designer and coffee enthusiast"
+        ),
+        User(
+            user_Id = "2",
+            email = "user2@example.com",
+            name = "Bob",
+            bio = "Mobile developer living in Porto"
+        ),
+        User(
+            user_Id = "3",
+            email = "user3@example.com",
+            name = "Carla",
+            bio = "Loves hiking and exploring new places"
+        )
     )
 
     val navController = rememberNavController()

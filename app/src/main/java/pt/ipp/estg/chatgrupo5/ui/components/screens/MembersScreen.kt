@@ -143,26 +143,31 @@ fun MembersScreenPreview() {
         User(
             user_Id = "user1",
             name = "João Silva",
+            email = "william.1@example-pet-store.com",
             bio = "Adoro explorar o Porto!"
         ),
         User(
             user_Id = "user2",
             name = "Maria Santos",
+            email = "james.moore.wayne@example-pet-store.com",
             bio = "Apaixonada por história e cultura"
         ),
         User(
             user_Id = "user3",
             name = "Pedro Costa",
+            email = "william.henry.harrison@example-pet-store.com",
             bio = "Fotógrafo de viagens"
         ),
         User(
             user_Id = "user4",
             name = "Ana Rodrigues",
+            email = "william.henry@example-pet-store.com",
             bio = "Guia turística certificada"
         ),
         User(
             user_Id = "user5",
             name = "Carlos Ferreira",
+            email = "william.henry.5@example-pet-store.com",
             bio = "Estudante de arquitetura"
         )
     )
@@ -334,6 +339,7 @@ fun MemberCardPreview() {
             member = User(
                 user_Id = "user1",
                 name = "João Silva",
+                email = "user1@exmaple.com",
                 bio = "Adoro explorar o Porto! 🏛️"
             ),
             onClick = {}
@@ -367,9 +373,9 @@ fun MembersScreenDarkPreview() {
     val navController = rememberNavController()
 
     val mockMembers = listOf(
-        User("user1", "João Silva", "Adoro explorar o Porto!"),
-        User("user2", "Maria Santos", "Apaixonada por história"),
-        User("user3", "Pedro Costa", "Fotógrafo de viagens")
+        User("user1", "user1@exmaple.com", "João Silva", "Adoro explorar o Porto!"),
+        User("user2", "user2@example.com", "Maria Santos", "Apaixonada por história"),
+        User("user3", "user3@example.com", "Pedro Costa", "Fotógrafo de viagens")
     )
 
     MaterialTheme {
