@@ -27,7 +27,6 @@ import pt.ipp.estg.chatgrupo5.database.Place
 import androidx.compose.ui.graphics.Color
 
 
-
 @Composable
 @SuppressLint("MissingPermission")
 @OptIn(MapboxExperimental::class)
@@ -113,7 +112,6 @@ fun MapBoxComponent(
 
             // places - marcador vermelho
             places.forEach { place ->
-                // TODO: adicionar o place.name ao PointAnnotation
                 PointAnnotation(point = Point.fromLngLat(place.longitude, place.latitude)) {
                     iconImage = image
 

@@ -8,7 +8,7 @@ import androidx.lifecycle.liveData
 import kotlinx.coroutines.Dispatchers
 import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.Place
-import pt.ipp.estg.chatgrupo5.database.PlaceRepository
+import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 import pt.ipp.estg.chatgrupo5.database.User
 import pt.ipp.estg.chatgrupo5.database.UserDao
 import pt.ipp.estg.chatgrupo5.database.UserWithMessageCount

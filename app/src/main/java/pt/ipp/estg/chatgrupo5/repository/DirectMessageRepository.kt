@@ -8,13 +8,15 @@ import pt.ipp.estg.chatgrupo5.database.DirectMessageDao
 
 class DirectMessageRepository(private val directMessageDao: DirectMessageDao) {
 
-    fun getConversation(userId1: String, userId2: String): LiveData<List<DirectMessage>> = liveData(Dispatchers.IO) {
-        emit(directMessageDao.getConversation(userId1, userId2))
-    }
+    fun getConversation(userId1: String, userId2: String): LiveData<List<DirectMessage>> =
+        liveData(Dispatchers.IO) {
+            emit(directMessageDao.getConversation(userId1, userId2))
+        }
 
-    fun getConversationList(currentUserId: String): LiveData<List<DirectMessage>> = liveData(Dispatchers.IO) {
-        emit(directMessageDao.getConversationList(currentUserId))
-    }
+    fun getConversationList(currentUserId: String): LiveData<List<DirectMessage>> =
+        liveData(Dispatchers.IO) {
+            emit(directMessageDao.getConversationList(currentUserId))
+        }
 
     suspend fun sendMessage(message: DirectMessage): Long {
         return directMessageDao.insertMessage(message)

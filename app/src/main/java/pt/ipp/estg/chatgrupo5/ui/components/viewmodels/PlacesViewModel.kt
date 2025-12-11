@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.Place
-import pt.ipp.estg.chatgrupo5.database.PlaceRepository
+import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
 import pt.ipp.estg.chatgrupo5.retrofit.RetrofitHelper

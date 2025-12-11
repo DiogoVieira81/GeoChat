@@ -8,7 +8,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.Message
-import pt.ipp.estg.chatgrupo5.database.PlaceRepository
+import pt.ipp.estg.chatgrupo5.repository.PlaceRepository
 import pt.ipp.estg.chatgrupo5.repository.MessageRepository
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
 import pt.ipp.estg.chatgrupo5.retrofit.RetrofitHelper

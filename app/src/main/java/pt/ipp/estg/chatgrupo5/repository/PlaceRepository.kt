@@ -1,6 +1,8 @@
-package pt.ipp.estg.chatgrupo5.database
+package pt.ipp.estg.chatgrupo5.repository
 
 import androidx.lifecycle.LiveData
+import pt.ipp.estg.chatgrupo5.database.Place
+import pt.ipp.estg.chatgrupo5.database.PlaceDao
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesAPI
 import pt.ipp.estg.chatgrupo5.retrofit.PlacesDataResponse
 import retrofit2.Response

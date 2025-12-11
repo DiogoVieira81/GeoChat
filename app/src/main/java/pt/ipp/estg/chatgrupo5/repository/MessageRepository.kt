@@ -21,6 +21,7 @@ class MessageRepository(private val messageDao: MessageDao) {
     }
 
     suspend fun sendMessage(message: Message): Long {
+        // TODO: enviar a mensagem para o firebase
         return messageDao.insertMessage(message)
     }
 
