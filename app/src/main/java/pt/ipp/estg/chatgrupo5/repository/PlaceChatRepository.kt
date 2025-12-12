@@ -27,9 +27,7 @@ class PlaceChatRepository(
     // Lista de listeners ativos (para poder fazer cleanup)
     private val activeListeners = mutableMapOf<String, ListenerRegistration>()
 
-    private fun observeMessages(placeId: String): LiveData<List<Message>> {
-        val messagesLiveData = MutableLiveData<List<Message>>()
-
+    fun observeMessages(placeId: String) {
         Log.d(TAG, "🔍 A observar mensagens do place: $placeId")
 
         // Remover listener anterior se existir
@@ -40,11 +38,10 @@ class PlaceChatRepository(
             .collection(COLLECTION_PLACE_CHATS)
             .document(placeId)
             .collection(COLLECTION_MESSAGES)
-            .orderBy("timestamp", Query.Direction.ASCENDING)
+            .orderBy("date", Query.Direction.ASCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.e(TAG, "❌ Erro ao observar mensagens", error)
-                    messagesLiveData.postValue(emptyList())
                     return@addSnapshotListener
                 }
 
@@ -56,7 +53,7 @@ class PlaceChatRepository(
                                 placeId = doc.getString("placeId") ?: "",
                                 userId = doc.getString("userId") ?: "",
                                 text = doc.getString("text") ?: "",
-                                date = doc.getLong("timestamp") ?: 0L,
+                                date = doc.getLong("date") ?: 0L,
                             )
                         } catch (e: Exception) {
                             Log.e(TAG, "⚠️ Erro ao parsear mensagem do documento ${doc.id}", e)
@@ -82,7 +79,6 @@ class PlaceChatRepository(
                     }
 
                     // Atualizar LiveData
-                    messagesLiveData.postValue(messages)
                     Log.d(
                         TAG,
                         "📨 LiveData atualizado com ${messages.size} mensagens"
@@ -92,14 +88,9 @@ class PlaceChatRepository(
 
         // Guardar referência do listener para poder remover depois
         activeListeners[placeId] = listener
-
-        return messagesLiveData
     }
 
     fun getMessagesByPlace(placeId: String): LiveData<List<Message>> {
-        // começa a escutar por mensagens para este lugar
-        observeMessages(placeId)
-
         return messageDao.getMessagesByPlace(placeId)
     }
 

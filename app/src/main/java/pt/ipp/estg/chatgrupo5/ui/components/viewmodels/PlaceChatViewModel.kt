@@ -23,6 +23,11 @@ class PlaceChatViewModel(application: Application) : AndroidViewModel(applicatio
 
 
     fun getMessagesForPlace(placeId: String): LiveData<List<Message>> {
+        // começa a escutar por mensagens para este lugar
+        viewModelScope.launch {
+            repository.observeMessages(placeId)
+        }
+        
         return repository.getMessagesByPlace(placeId)
     }
 
