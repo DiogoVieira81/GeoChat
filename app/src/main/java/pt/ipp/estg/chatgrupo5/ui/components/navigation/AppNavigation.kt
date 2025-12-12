@@ -16,10 +16,8 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.LoginScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceChatScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceLeaderboardScreen
-import pt.ipp.estg.chatgrupo5.ui.components.screens.PlacesScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ProfileScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.SettingsScreen
-import pt.ipp.estg.chatgrupo5.ui.components.screens.UsersListScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,10 +103,6 @@ fun AppNavigation(authState: AuthState) {
         composable(Routes.SETTINGS) {
             SettingsScreen(navController)
         }
-
-//        composable(Routes.USERS_LIST) {
-//            UsersListScreen(navController)
-//        }
 
         composable(Routes.CONTACTS) {
             ContactsScreen(navController)
