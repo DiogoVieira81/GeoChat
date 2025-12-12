@@ -31,6 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
@@ -140,34 +141,13 @@ fun PlaceChatScreen(
                     }
                 )
             },
-            floatingActionButton = {
-                FloatingActionButton(
-                    onClick = {
-                        if (messageText.isNotBlank()) {
-                            val newMessage = Message(
-                                placeId = placeId,
-                                userId = currentUserId,
-                                text = messageText,
-                                date = System.currentTimeMillis()
-                            )
-                            viewModel.sendMessage(newMessage)
-                            messageText = ""
-                        }
-                    }
-                ) {
-                    Icon(Icons.Default.Send, contentDescription = stringResource(R.string.send))
-                }
-            }
         ) { contentPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(contentPadding)
-                    .padding(horizontal = 16.dp)
                     .imePadding()
             ) {
-                Spacer(modifier = Modifier.height(16.dp))
-
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -177,16 +157,48 @@ fun PlaceChatScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = messageText,
-                    onValueChange = { messageText = it },
-                    placeholder = { Text("Type a message...") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shadowElevation = 8.dp,
+                    tonalElevation = 3.dp
+                ) {
+                    OutlinedTextField(
+                        value = messageText,
+                        onValueChange = { messageText = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        placeholder = { Text("Escrever mensagem...") },
+                        shape = MaterialTheme.shapes.large,
+                        maxLines = 4,
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    if (messageText.isNotBlank()) {
+                                        val newMessage = Message(
+                                            placeId = placeId,
+                                            userId = currentUserId,
+                                            text = messageText,
+                                            date = System.currentTimeMillis()
+                                        )
+                                        viewModel.sendMessage(newMessage)
+                                        messageText = ""
+                                    }
+                                },
+                                enabled = messageText.isNotBlank()
+                            ) {
+                                Icon(
+                                    Icons.Default.Send,
+                                    contentDescription = stringResource(R.string.send),
+                                    tint = if (messageText.isNotBlank())
+                                        MaterialTheme.colorScheme.primary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                                )
+                            }
+                        }
+                    )
+                }
             }
         }
     }

@@ -22,40 +22,23 @@ interface UserDao {
     suspend fun getOneUser(user_id: String): User?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(user:User) : Long
+    suspend fun insert(user: User): Long
 
     @Update
-    suspend fun update(user:User)
+    suspend fun update(user: User)
 
     @Delete
-    suspend fun delete(user:User) : Int
+    suspend fun delete(user: User): Int
 
-    @Query("""
-    SELECT u.*, COUNT(m.messageId) as messageCount 
-    FROM User u 
-    LEFT JOIN Message m ON u.user_Id = m.userId 
-    GROUP BY u.user_Id 
-    ORDER BY messageCount DESC
-""")
-    suspend fun getUsersWithMessageCount(): List<UserWithMessageCount>
-
-    @Query("""
+    @Query(
+        """
     SELECT DISTINCT u.* 
     FROM User u 
     INNER JOIN Message m ON u.user_Id = m.userId 
     WHERE m.placeId = :placeId
-""")
+"""
+    )
     suspend fun getUsersByPlace(placeId: String): List<User>
-
-    @Query("""
-    SELECT u.*, COUNT(m.messageId) as messageCount 
-    FROM User u 
-    LEFT JOIN Message m ON u.user_Id = m.userId 
-    WHERE m.placeId = :placeId
-    GROUP BY u.user_Id 
-    ORDER BY messageCount DESC
-""")
-    suspend fun getUsersWithMessageCountByPlace(placeId: String): List<UserWithMessageCount>
 
     @Query("SELECT * FROM user WHERE user_Id = :userId LIMIT 1")
     suspend fun getUserSync(userId: String): User?

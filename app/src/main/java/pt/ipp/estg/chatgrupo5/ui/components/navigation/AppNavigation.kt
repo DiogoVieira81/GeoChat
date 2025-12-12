@@ -11,7 +11,6 @@ import pt.ipp.estg.chatgrupo5.auth.AuthState
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ContactsScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.DirectChatScreen
 import pt.ipp.estg.chatgrupo5.ui.home.HomeScreen
-import pt.ipp.estg.chatgrupo5.ui.components.screens.LeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LoginScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceChatScreen
@@ -90,10 +89,6 @@ fun AppNavigation(authState: AuthState) {
                 contactId = contactId,
                 contactName = contactName
             )
-        }
-
-        composable(Routes.LEADERBOARD) {
-            LeaderboardScreen(navController)
         }
 
         composable(Routes.PROFILE) {

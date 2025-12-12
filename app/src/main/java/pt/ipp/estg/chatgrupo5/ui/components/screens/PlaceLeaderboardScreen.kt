@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -50,7 +51,11 @@ fun PlaceLeaderboardScreen(
     val viewModel: PlaceLeaderboardViewModel = viewModel()
 
     val place by viewModel.getPlace(placeId).observeAsState(null)
-    val leaderboard by viewModel.getPlaceLeaderboard(placeId).observeAsState(emptyList())
+    val leaderboard by viewModel.members.observeAsState(emptyList())
+
+    LaunchedEffect(placeId) {
+        viewModel.getPlaceLeaderboard(placeId, topN = 100)
+    }
 
     Scaffold(
         topBar = {
@@ -72,7 +77,6 @@ fun PlaceLeaderboardScreen(
             )
         }
     ) { contentPadding ->
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -115,14 +119,9 @@ fun PlaceLeaderboardScreen(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = user.name,
+                                        text = user.userId,
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Medium
-                                    )
-                                    Text(
-                                        text = user.bio,
-                                        fontSize = 14.sp,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                     )
                                 }
 

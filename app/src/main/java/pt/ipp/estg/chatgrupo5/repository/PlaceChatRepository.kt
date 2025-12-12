@@ -1,12 +1,15 @@
 package pt.ipp.estg.chatgrupo5.repository
 
+import android.R
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.liveData
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,6 +25,7 @@ class PlaceChatRepository(
         private const val TAG = "FirebasePlaceMessage"
         private const val COLLECTION_PLACE_CHATS = "placeChats"
         private const val COLLECTION_MESSAGES = "messages"
+        private const val COLLECTION_MESSAGES_COUNT = "messagesCount"
     }
 
     // Lista de listeners ativos (para poder fazer cleanup)
@@ -98,9 +102,52 @@ class PlaceChatRepository(
         emit(messageDao.getMessagesByUser(userId))
     }
 
+    suspend fun incrementMessageCountForUser(placeId: String, userId: String): Result<Unit> {
+        return try {
+//            val userCountCollection = firestore.collection(COLLECTION_PLACE_CHATS)
+//                .document(placeId)
+//                .collection(COLLECTION_MESSAGES_COUNT)
+//
+//            val userCount = userCountCollection
+//                .whereEqualTo("userId", userId)
+//                .limit(1)
+//                .get()
+//                .await()
+//
+//            // Não exist contador para o user, cria um novo com count = 1
+//            if (userCount.isEmpty) {
+//                userCountCollection.add(hashMapOf("userId" to userId, "count" to 1))
+//            } else {
+//                val counterDoc = userCount.documents.first()
+//                counterDoc.reference.update(
+//                    "count",
+//                    FieldValue.increment(1)
+//                ).await()
+//            }
+
+            val counterRef = firestore
+                .collection(COLLECTION_PLACE_CHATS)
+                .document(placeId)
+                .collection(COLLECTION_MESSAGES_COUNT)
+                .document(userId)
+
+            counterRef.set(
+                mapOf(
+                    "userId" to userId,
+                    "count" to FieldValue.increment(1)
+                ),
+                SetOptions.merge()
+            ).await()
+
+            return Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ Erro ao enviar mensagem", e)
+            Result.failure(e)
+        }
+    }
+
     suspend fun sendMessage(message: Message): Result<String> {
         return try {
-            // 1. Preparar dados para o Firebase
             val messageData = hashMapOf(
                 "placeId" to message.placeId,
                 "userId" to message.userId,
@@ -108,7 +155,7 @@ class PlaceChatRepository(
                 "date" to message.date,
             )
 
-            // 2. Adicionar ao Firestore
+            // Adiciona a nova mensagem ao firebase
             val docRef = firestore
                 .collection(COLLECTION_PLACE_CHATS)
                 .document(message.placeId)
@@ -116,9 +163,12 @@ class PlaceChatRepository(
                 .add(messageData)
                 .await()
 
-            // 3. Guardar localmente com um ID baseado no Firebase ID
+            // Guardar localmente com um ID baseado no Firebase ID
             val localMessage = message.copy(messageId = docRef.id.hashCode())
             messageDao.insertMessage(localMessage)
+
+            // incrementa o contador de mensagens dos users
+            incrementMessageCountForUser(placeId = message.placeId, userId = message.userId)
 
             Log.d(
                 TAG,
