@@ -39,7 +39,6 @@ class PlaceRepository(val placeDao: PlaceDao, val restAPI: PlacesAPI) {
         filter: String? = null,
         bias: String? = null
     ): Response<PlacesDataResponse> {
-
         return restAPI.searchPlaces(
             category = category,
             name = name,
