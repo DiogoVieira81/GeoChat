@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
@@ -32,14 +31,14 @@ import java.util.*
  * Usa Firebase Firestore para sincronização em tempo real.
  *
  * @param navController Navegação
- * @param contactId ID do contacto com quem estamos a conversar
+ * @param userId ID do contacto com quem estamos a conversar
  * @param contactName Nome do contacto (para mostrar no topo)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DirectChatScreen(
     navController: NavController,
-    contactId: String,
+    userId: String,
     contactName: String = "Contact"
 ) {
     val ctx = LocalContext.current
@@ -52,7 +51,7 @@ fun DirectChatScreen(
     val viewModel: DirectChatViewModel = viewModel()
 
     // ✅ USAR LiveData com observeAsState() (conforme pedido pelo professor)
-    val messages by viewModel.getConversation(currentUserId, contactId).observeAsState(emptyList())
+    val messages by viewModel.getConversation(currentUserId, userId).observeAsState(emptyList())
     val isLoading by viewModel.isLoading.observeAsState(false)
     val errorMessage by viewModel.errorMessage.observeAsState()
 
@@ -113,7 +112,7 @@ fun DirectChatScreen(
                     if (messageText.isNotBlank() && !isLoading) {
                         val newMessage = DirectMessage(
                             senderId = currentUserId,
-                            receiverId = contactId,
+                            receiverId = userId,
                             text = messageText.trim(),
                             date = System.currentTimeMillis()
                         )

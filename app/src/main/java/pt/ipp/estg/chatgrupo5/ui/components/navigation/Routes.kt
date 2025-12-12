@@ -7,21 +7,18 @@ object Routes {
     const val PEOPLE = "home/people"
     const val USERS = "home/users"
     const val PLACECHAT = "placechat/{placeId}"
-    const val MEMBERS = "members/{placeId}"
-    const val LEADERBOARD = "leaderboard"
     const val PROFILE = "profile"
     const val SETTINGS = "settings"
     const val PLACE_LEADERBOARD = "placeleaderboard/{placeId}"
     const val CONTACTS = "contacts"
-    const val DIRECT_CHAT = "directchat/{contactId}/{contactName}"
+    const val DIRECT_CHAT = "directchat/{contactId}"
 
 
-    fun directChat(contactId: String, contactName: String) = "directchat/$contactId/$contactName"
+    fun directChat(contactId: String) = "directchat/$contactId"
 
 
     // Funções helper para criar as rotas com argumentos
     fun placeChat(placeId: String) = "placechat/$placeId"
-    fun members(placeId: String) = "members/$placeId"
     fun placeLeaderboard(placeId: String) = "placeleaderboard/$placeId"
 
 }

@@ -129,13 +129,6 @@ fun PlaceChatScreen(
                                         navController.navigate(Routes.placeLeaderboard(placeId))
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = { stringResource(R.string.user_list) },
-                                    onClick = {
-                                        expanded = false
-                                        navController.navigate(Routes.members(placeId))
-                                    }
-                                )
                             }
                         }
                     }
@@ -291,11 +284,12 @@ fun PlaceChatContent(
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        navController.navigate(Routes.members(placeId))
-                    }) {
-                        Icon(Icons.Default.Person, stringResource(R.string.user_list))
-                    }
+//                    TODO: implementar
+//                    IconButton(onClick = {
+//                        navController.navigate(Routes.members(placeId))
+//                    }) {
+//                        Icon(Icons.Default.Person, stringResource(R.string.user_list))
+//                    }
                 }
             )
         }

@@ -80,7 +80,7 @@ fun PeopleScreen(navController: NavController) {
                     UserListItem(
                         user = user,
                         onClick = {
-                            navController.navigate(Routes.directChat(user.user_Id, user.name))
+                            navController.navigate(Routes.directChat(user.user_Id))
                         }
                     )
                 }

@@ -40,6 +40,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.ui.components.PlaceImage
+import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlaceLeaderboardViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,13 +103,16 @@ fun PlaceLeaderboardScreen(
                     itemsIndexed(leaderboard) { index, user ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            elevation = CardDefaults.cardElevation(4.dp)
+                            elevation = CardDefaults.cardElevation(4.dp),
+                            onClick = {
+                                navController.navigate(Routes.directChat(user.userId))
+                            }
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
                                     text = "${index + 1}.",

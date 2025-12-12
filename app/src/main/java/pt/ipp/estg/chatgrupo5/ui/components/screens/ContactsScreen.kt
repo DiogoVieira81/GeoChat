@@ -102,7 +102,7 @@ fun ContactsScreen(navController: NavController) {
                             }
                         },
                         onChatClick = {
-                            navController.navigate(Routes.directChat(contact.id, contact.name))
+                            navController.navigate(Routes.directChat(contact.id))
                         }
                     )
                 }
@@ -164,7 +164,11 @@ fun ContactItem(
 
             // Botão de chat in-app
             IconButton(onClick = onChatClick) {
-                Icon(Icons.Default.MailOutline, contentDescription = "Chat", tint = MaterialTheme.colorScheme.primary)
+                Icon(
+                    Icons.Default.MailOutline,
+                    contentDescription = "Chat",
+                    tint = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }
@@ -178,7 +182,11 @@ fun ContactsScreenWithDataPreview() {
     val mockContacts = listOf(
         Contact(id = "1", name = "Ana Silva", phoneNumber = "912345678"),
         Contact(id = "2", name = "Bruno Costa", phoneNumber = "934567890"),
-        Contact(id = "3", name = "Carlos Martins", phoneNumber = null), // Simula um contacto sem número
+        Contact(
+            id = "3",
+            name = "Carlos Martins",
+            phoneNumber = null
+        ), // Simula um contacto sem número
         Contact(id = "4", name = "Diana Reis", phoneNumber = "965678901")
     )
 

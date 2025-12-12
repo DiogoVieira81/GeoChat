@@ -12,7 +12,6 @@ import pt.ipp.estg.chatgrupo5.ui.components.screens.ContactsScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.DirectChatScreen
 import pt.ipp.estg.chatgrupo5.ui.home.HomeScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.LoginScreen
-import pt.ipp.estg.chatgrupo5.ui.components.screens.MembersScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceChatScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlaceLeaderboardScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.ProfileScreen
@@ -54,17 +53,6 @@ fun AppNavigation(authState: AuthState) {
         }
 
         composable(
-            route = Routes.MEMBERS,
-            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val placeId = backStackEntry.arguments?.getString("placeId") ?: ""
-            MembersScreen(
-                navController = navController,
-                placeId = placeId
-            )
-        }
-
-        composable(
             route = Routes.PLACE_LEADERBOARD,
             arguments = listOf(navArgument("placeId") { type = NavType.StringType })
         ) { backStackEntry ->
@@ -79,15 +67,12 @@ fun AppNavigation(authState: AuthState) {
             route = Routes.DIRECT_CHAT,
             arguments = listOf(
                 navArgument("contactId") { type = NavType.StringType },
-                navArgument("contactName") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val contactId = backStackEntry.arguments?.getString("contactId") ?: ""
-            val contactName = backStackEntry.arguments?.getString("contactName") ?: "Contact"
+            val userId = backStackEntry.arguments?.getString("contactId") ?: ""
             DirectChatScreen(
                 navController = navController,
-                contactId = contactId,
-                contactName = contactName
+                userId = userId,
             )
         }
 
