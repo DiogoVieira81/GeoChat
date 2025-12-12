@@ -17,7 +17,6 @@ import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ProfileViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen() {
-
     // 🔥 Obter utilizador atual do Firebase
     val firebaseUser = FirebaseAuth.getInstance().currentUser
 
@@ -81,7 +80,6 @@ fun ProfileScreen() {
                 .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Spacer(modifier = Modifier.height(24.dp))
 
             // Caso o user ainda não tenha sido carregado → loading
@@ -184,6 +182,26 @@ fun ProfileScreen() {
                             Text("Edit Profile")
                         }
                     }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.cardElevation(4.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        "Email:",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    )
+                    Text(profile.email, fontSize = 20.sp)
                 }
             }
         }
