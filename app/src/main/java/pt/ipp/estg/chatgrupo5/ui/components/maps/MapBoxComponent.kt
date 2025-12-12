@@ -26,7 +26,6 @@ import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.database.Place
 import androidx.compose.ui.graphics.Color
 
-
 @Composable
 @SuppressLint("MissingPermission")
 @OptIn(MapboxExperimental::class)

@@ -8,7 +8,6 @@ import androidx.navigation.compose.composable
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Graphs
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PeopleScreen
 import pt.ipp.estg.chatgrupo5.ui.components.screens.PlacesScreen
-import pt.ipp.estg.chatgrupo5.ui.components.screens.UsersListScreen
 
 @Composable
 fun HomeNav(
@@ -26,7 +25,7 @@ fun HomeNav(
         }
 
         composable(route = HomeTab.People.route) {
-            UsersListScreen(navController = navController)
+            PeopleScreen(navController = navController)
         }
     }
 }

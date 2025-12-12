@@ -6,7 +6,6 @@ import androidx.room.*
 
 @Dao
 interface MessageDao {
-
     // Lista todas as mensagens
     @Query("SELECT * FROM Message ORDER BY date ASC")
     suspend fun getAllMessages(): List<Message>

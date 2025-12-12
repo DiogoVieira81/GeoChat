@@ -8,13 +8,6 @@ import androidx.room.PrimaryKey
 @Entity(
     foreignKeys = [
         ForeignKey(
-            entity = User::class,
-            parentColumns = ["user_Id"],
-            childColumns = ["userId"],
-            onDelete = ForeignKey.CASCADE
-        ),
-
-        ForeignKey(
             entity = Place::class,
             parentColumns = ["place_Id"],
             childColumns = ["placeId"],
@@ -22,10 +15,9 @@ import androidx.room.PrimaryKey
         )
     ],
     indices = [
-        Index(value = ["userId"]),
         Index(value = ["placeId"])
     ],
-    )
+)
 data class Message(
     @PrimaryKey(autoGenerate = true)
     val messageId: Int = 0,

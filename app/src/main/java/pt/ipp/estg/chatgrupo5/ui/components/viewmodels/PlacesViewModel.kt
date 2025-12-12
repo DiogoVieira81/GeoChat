@@ -71,14 +71,14 @@ class PlacesViewModel(application: Application) : AndroidViewModel(application) 
         bias: String? = null
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-
             apiStatus.value = "A carregar lugares…"
 
             val response = repository.updatePlacesOnline(category, name, filter, bias)
 
             if (response.isSuccessful) {
                 // remove todos os lugares antes de atualizar
-                repository.deleteAll()
+                // FIXME: isto está a fazer apagar todos os places e as suas mensagens, encontrar uma alternativa
+                // repository.deleteAll()
 
                 val data = response.body()
                 var count = 0
