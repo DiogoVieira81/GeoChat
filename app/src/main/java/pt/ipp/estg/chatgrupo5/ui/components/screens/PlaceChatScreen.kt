@@ -89,7 +89,10 @@ fun PlaceChatScreen(
                 selectedItem = prepareNavigationDrawerItems()[0],
                 updateSelected = {},
                 navController = navController as NavHostController,
-                drawerState = drawerState
+                drawerState = drawerState,
+                onLogoutClick = {
+                    // Logout será tratado pelo NavigationDrawer
+                }
             )
         }
     ) {
@@ -331,4 +334,3 @@ fun PlaceChatContentPreview() {
         onDeleteMessage = {}
     )
 }
-
