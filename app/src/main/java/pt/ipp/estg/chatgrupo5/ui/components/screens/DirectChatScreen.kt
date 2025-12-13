@@ -29,6 +29,12 @@ import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.DirectChatViewModel
 import java.text.SimpleDateFormat
 import java.util.*
+import com.mapbox.geojson.Point
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.extension.compose.MapboxMap
+import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
+import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
 /**
  * Tela de chat direto entre dois utilizadores usando LiveData (conforme pedido pelo professor).
@@ -263,6 +269,9 @@ fun DirectMessageItem(
     // 🆕 Verificar se é mensagem de localização
     val isLocationMessage = message.latitude != null && message.longitude != null
 
+    // 🆕 Estado para mostrar/esconder mapa
+    var showMap by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isOwnMessage) Arrangement.End else Arrangement.Start
@@ -273,7 +282,7 @@ fun DirectMessageItem(
                 .then(
                     if (isLocationMessage) {
                         Modifier.clickable {
-                            // Abrir mapa com a localização (opcional - pode implementar depois)
+                            showMap = true  // 🆕 Abrir mapa ao clicar
                         }
                     } else Modifier
                 ),
@@ -375,4 +384,56 @@ fun DirectMessageItem(
             }
         }
     }
+
+    // 🆕 Diálogo com mapa
+    if (showMap && isLocationMessage) {
+        LocationMapDialog(
+            latitude = message.latitude!!,
+            longitude = message.longitude!!,
+            onDismiss = { showMap = false }
+        )
+    }
+}
+
+// 🆕 Diálogo que mostra o mapa
+@OptIn(MapboxExperimental::class)
+@Composable
+fun LocationMapDialog(
+    latitude: Double,
+    longitude: Double,
+    onDismiss: () -> Unit
+) {
+    val markerIcon = rememberIconImage(resourceId = R.drawable.red_marker)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Fechar")
+            }
+        },
+        title = { Text("📍 Localização") },
+        text = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(300.dp)
+            ) {
+                MapboxMap(
+                    mapViewportState = rememberMapViewportState {
+                        setCameraOptions {
+                            zoom(15.0)
+                            center(Point.fromLngLat(longitude, latitude))
+                        }
+                    }
+                ) {
+                    PointAnnotation(
+                        point = Point.fromLngLat(longitude, latitude)
+                    ) {
+                        iconImage = markerIcon
+                    }
+                }
+            }
+        }
+    )
 }
