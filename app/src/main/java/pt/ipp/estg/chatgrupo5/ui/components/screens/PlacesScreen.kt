@@ -1,7 +1,6 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -41,7 +39,6 @@ import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
 import pt.ipp.estg.chatgrupo5.ui.components.utils.WindowSize
 import pt.ipp.estg.chatgrupo5.ui.components.utils.rememberWindowSize
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.PlacesViewModel
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,13 +55,6 @@ fun PlacesScreen(navController: NavController) {
     val filteredPlaces = remember(places, selectedCategory) {
         if (selectedCategory.isNullOrEmpty()) places
         else places.filter { it.categoria.equals(selectedCategory, ignoreCase = true) }
-    }
-
-    // MOSTRAR INDICADOR DE LAYOUT ATIVO (para debug)
-    val layoutInfo = when (windowSize) {
-        WindowSize.Compact -> "📱 Telemóvel"
-        WindowSize.Medium -> "📱 Tablet Portrait"
-        WindowSize.Expanded -> "💻 Tablet Landscape"
     }
 
     // Layout adaptativo: horizontal para tablets LANDSCAPE, vertical para resto
@@ -93,16 +83,6 @@ fun PlacesScreen(navController: NavController) {
                         .padding(16.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    // Indicador de layout
-                    Text(
-                        text = layoutInfo,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
                     Text(
                         text = "Filtros e Lista",
                         style = MaterialTheme.typography.headlineSmall,
@@ -238,25 +218,7 @@ fun PlacesScreen(navController: NavController) {
                 .background(MaterialTheme.colorScheme.background),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Spacer(modifier = Modifier.height(8.dp))
-
-            // Indicador de layout (para debug)
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                )
-            ) {
-                Text(
-                    text = layoutInfo,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
 
             // Dropdown das categorias
             if (categories.isNotEmpty()) {
