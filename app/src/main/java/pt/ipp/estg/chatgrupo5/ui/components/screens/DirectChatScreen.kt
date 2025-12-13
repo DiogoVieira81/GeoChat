@@ -22,6 +22,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.google.android.gms.location.LocationServices
+import com.mapbox.geojson.Point
+import com.mapbox.maps.MapboxExperimental
+import com.mapbox.maps.extension.compose.MapboxMap
+import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
+import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
+import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.auth.UserSession
@@ -29,12 +35,6 @@ import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.DirectChatViewModel
 import java.text.SimpleDateFormat
 import java.util.*
-import com.mapbox.geojson.Point
-import com.mapbox.maps.MapboxExperimental
-import com.mapbox.maps.extension.compose.MapboxMap
-import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
-import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
-import com.mapbox.maps.extension.compose.annotation.rememberIconImage
 
 /**
  * Tela de chat direto entre dois utilizadores usando LiveData (conforme pedido pelo professor).
@@ -97,8 +97,6 @@ fun DirectChatScreen(
                 title = {
                     Column {
                         Text(contactName)
-                        // Mostrar indicador de "online" (pode implementar depois)
-                        // Text("Online", fontSize = 12.sp, color = Color.Green)
                     }
                 },
                 navigationIcon = {
@@ -116,43 +114,15 @@ fun DirectChatScreen(
                 )
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    if (messageText.isNotBlank() && !isLoading) {
-                        val newMessage = DirectMessage(
-                            senderId = currentUserId,
-                            receiverId = userId,
-                            text = messageText.trim(),
-                            date = System.currentTimeMillis()
-                        )
-                        viewModel.sendMessage(newMessage)
-                        messageText = "" // Limpar input após enviar
-                    }
-                }
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                } else {
-                    Icon(Icons.Default.Send, contentDescription = stringResource(R.string.send))
-                }
-            }
-        }
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { contentPadding ->
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding)
-                .padding(horizontal = 16.dp)
-                .imePadding() // Ajustar quando teclado aparece
+                .imePadding()
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
             // ✅ LISTA DE MENSAGENS
             if (messages.isEmpty()) {
                 // Estado vazio - primeira mensagem
@@ -200,55 +170,81 @@ fun DirectChatScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             // ✅ INPUT DE MENSAGEM
-            Row(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                shadowElevation = 8.dp,
+                tonalElevation = 3.dp
             ) {
-                // 🆕 Botão de localização
-                IconButton(
-                    onClick = {
-                        // Obter localização atual e enviar
-                        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
-                        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                            location?.let {
-                                val locationMessage = DirectMessage(
-                                    senderId = currentUserId,
-                                    receiverId = userId,
-                                    text = "📍 Localização",
-                                    date = System.currentTimeMillis(),
-                                    latitude = it.latitude,
-                                    longitude = it.longitude
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // 🆕 Botão de localização
+                    IconButton(
+                        onClick = {
+                            val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
+                            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                                location?.let {
+                                    val locationMessage = DirectMessage(
+                                        senderId = currentUserId,
+                                        receiverId = userId,
+                                        text = "📍 Localização",
+                                        date = System.currentTimeMillis(),
+                                        latitude = it.latitude,
+                                        longitude = it.longitude
+                                    )
+                                    viewModel.sendMessage(locationMessage)
+                                }
+                            }
+                        },
+                        enabled = !isLoading
+                    ) {
+                        Icon(
+                            Icons.Default.LocationOn,
+                            contentDescription = "Enviar localização",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = messageText,
+                        onValueChange = { messageText = it },
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        placeholder = { Text("Escrever mensagem...") },
+                        shape = MaterialTheme.shapes.large,
+                        maxLines = 4,
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    if (messageText.isNotBlank() && !isLoading) {
+                                        val newMessage = DirectMessage(
+                                            senderId = currentUserId,
+                                            receiverId = userId,
+                                            text = messageText.trim(),
+                                            date = System.currentTimeMillis()
+                                        )
+                                        viewModel.sendMessage(newMessage)
+                                        messageText = ""
+                                    }
+                                },
+                                enabled = messageText.isNotBlank() && !isLoading
+                            ) {
+                                Icon(
+                                    Icons.Default.Send,
+                                    contentDescription = stringResource(R.string.send),
+                                    tint = if (messageText.isNotBlank())
+                                        MaterialTheme.colorScheme.primary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                                 )
-                                viewModel.sendMessage(locationMessage)
                             }
                         }
-                    },
-                    enabled = !isLoading
-                ) {
-                    Icon(
-                        Icons.Default.LocationOn,
-                        contentDescription = "Enviar localização",
-                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
-
-                OutlinedTextField(
-                    value = messageText,
-                    onValueChange = { messageText = it },
-                    placeholder = { Text("Escreve uma mensagem...") },
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp),
-                    enabled = !isLoading,
-                    maxLines = 4,
-                    shape = MaterialTheme.shapes.medium
-                )
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -282,7 +278,7 @@ fun DirectMessageItem(
                 .then(
                     if (isLocationMessage) {
                         Modifier.clickable {
-                            showMap = true  // 🆕 Abrir mapa ao clicar
+                            showMap = true
                         }
                     } else Modifier
                 ),

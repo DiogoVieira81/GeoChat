@@ -123,7 +123,7 @@ fun PlaceLeaderboardScreen(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = user.userId,
+                                        text = user.name,
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Medium
                                     )
