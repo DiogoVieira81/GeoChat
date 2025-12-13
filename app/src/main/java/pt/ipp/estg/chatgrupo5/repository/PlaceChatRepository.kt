@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import pt.ipp.estg.chatgrupo5.database.Message
 import pt.ipp.estg.chatgrupo5.database.MessageDao
+import pt.ipp.estg.chatgrupo5.database.MessageWithUserEmail
 
 class PlaceChatRepository(
     private val messageDao: MessageDao,
@@ -96,6 +97,10 @@ class PlaceChatRepository(
 
     fun getMessagesByPlace(placeId: String): LiveData<List<Message>> {
         return messageDao.getMessagesByPlace(placeId)
+    }
+
+    fun getMessagesByPlaceWithUserEmail(placeId: String): LiveData<List<MessageWithUserEmail>> {
+        return messageDao.getMessagesByPlaceWithUserEmail(placeId)
     }
 
     fun getMessagesByUser(userId: String): LiveData<List<Message>> = liveData(Dispatchers.IO) {

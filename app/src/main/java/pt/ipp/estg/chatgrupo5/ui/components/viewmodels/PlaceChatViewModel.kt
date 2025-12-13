@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.database.Message
+import pt.ipp.estg.chatgrupo5.database.MessageWithUserEmail
 import pt.ipp.estg.chatgrupo5.repository.PlaceChatRepository
 
 class PlaceChatViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,8 +28,17 @@ class PlaceChatViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             repository.observeMessages(placeId)
         }
-        
+
         return repository.getMessagesByPlace(placeId)
+    }
+
+    fun getMessagesForPlaceWithUserEmail(placeId: String): LiveData<List<MessageWithUserEmail>> {
+        // começa a escutar por mensagens para este lugar
+        viewModelScope.launch {
+            repository.observeMessages(placeId)
+        }
+
+        return repository.getMessagesByPlaceWithUserEmail(placeId)
     }
 
     fun sendMessage(message: Message) {

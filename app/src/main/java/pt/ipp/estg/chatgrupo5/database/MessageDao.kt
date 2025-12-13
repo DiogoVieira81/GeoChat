@@ -14,6 +14,17 @@ interface MessageDao {
     @Query("SELECT * FROM Message WHERE placeId = :placeId ORDER BY date ASC")
     fun getMessagesByPlace(placeId: String): LiveData<List<Message>>
 
+    // Lista mensagens por lugar com email do utilizador
+    @Query("""
+        SELECT m.messageId, m.placeId, m.userId, m.text, m.date, 
+               COALESCE(u.email, m.userId) as userEmail 
+        FROM Message m 
+        LEFT JOIN User u ON m.userId = u.user_Id 
+        WHERE m.placeId = :placeId 
+        ORDER BY m.date ASC
+    """)
+    fun getMessagesByPlaceWithUserEmail(placeId: String): LiveData<List<MessageWithUserEmail>>
+
     // Lista mensagens por utilizador
     @Query("SELECT * FROM Message WHERE userId = :userId ORDER BY date ASC")
     suspend fun getMessagesByUser(userId: String): List<Message>

@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.database.Message
+import pt.ipp.estg.chatgrupo5.database.MessageWithUserEmail
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.MyNavigationDrawerContent
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.MyTopAppBar
 import pt.ipp.estg.chatgrupo5.ui.components.navigation.Routes
@@ -81,7 +82,7 @@ fun PlaceChatScreen(
 
     val viewModel: PlaceChatViewModel = viewModel()
 
-    val messages by viewModel.getMessagesForPlace(placeId).observeAsState(emptyList())
+    val messages by viewModel.getMessagesForPlaceWithUserEmail(placeId).observeAsState(emptyList())
     val scope = rememberCoroutineScope()
 
     ModalNavigationDrawer(
@@ -146,7 +147,7 @@ fun PlaceChatScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(messages) { message ->
-                        MessageItem(message)
+                        MessageItemWithEmail(message)
                     }
                 }
 
@@ -192,6 +193,71 @@ fun PlaceChatScreen(
                         }
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun MessageItemWithEmail(message: MessageWithUserEmail) {
+    val currentUserId = UserSession.currentUserId
+    val isOwnMessage = message.userId == currentUserId
+    val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    val timeString = dateFormat.format(Date(message.date))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isOwnMessage) Arrangement.End else Arrangement.Start
+    ) {
+        Card(
+            modifier = Modifier.widthIn(max = 280.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = if (isOwnMessage) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant
+                }
+            ),
+            elevation = CardDefaults.cardElevation(2.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp)
+            ) {
+                // Email do utilizador (apenas em mensagens recebidas)
+                if (!isOwnMessage) {
+                    Text(
+                        text = message.userEmail,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+
+                // Texto da mensagem
+                Text(
+                    text = message.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (isOwnMessage) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Hora
+                Text(
+                    text = timeString,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isOwnMessage) {
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    },
+                    modifier = Modifier.align(Alignment.End)
+                )
             }
         }
     }
