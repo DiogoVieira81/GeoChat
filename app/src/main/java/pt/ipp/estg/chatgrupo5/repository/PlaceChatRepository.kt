@@ -17,9 +17,13 @@ import kotlinx.coroutines.tasks.await
 import pt.ipp.estg.chatgrupo5.database.Message
 import pt.ipp.estg.chatgrupo5.database.MessageDao
 import pt.ipp.estg.chatgrupo5.database.MessageWithUserEmail
+import pt.ipp.estg.chatgrupo5.database.User
+import pt.ipp.estg.chatgrupo5.database.UserDao
+import com.google.firebase.auth.FirebaseAuth
 
 class PlaceChatRepository(
     private val messageDao: MessageDao,
+    private val userDao: UserDao,
     private val firestore: FirebaseFirestore,
 ) {
     companion object {
@@ -53,10 +57,34 @@ class PlaceChatRepository(
                 if (snapshot != null) {
                     val messages = snapshot.documents.mapNotNull { doc ->
                         try {
+                            val userId = doc.getString("userId") ?: ""
+                            val userEmail = doc.getString("userEmail") ?: userId
+
+                            // Guardar/atualizar o utilizador na tabela User
+                            CoroutineScope(Dispatchers.IO).launch {
+                                try {
+                                    val existingUser = userDao.getUserSync(userId)
+                                    if (existingUser == null) {
+                                        // Criar novo utilizador com o email do Firebase
+                                        val newUser = User(
+                                            user_Id = userId,
+                                            email = userEmail,
+                                            //name = userEmail.substringBefore("@"),
+                                            name = userEmail,
+                                            bio = ""
+                                        )
+                                        userDao.insert(newUser)
+                                        Log.d(TAG, "👤 Utilizador criado: $userEmail")
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e(TAG, "⚠️ Erro ao criar utilizador", e)
+                                }
+                            }
+
                             Message(
                                 messageId = doc.id.hashCode(),
                                 placeId = doc.getString("placeId") ?: "",
-                                userId = doc.getString("userId") ?: "",
+                                userId = userId,
                                 text = doc.getString("text") ?: "",
                                 date = doc.getLong("date") ?: 0L,
                             )
@@ -109,27 +137,6 @@ class PlaceChatRepository(
 
     suspend fun incrementMessageCountForUser(placeId: String, userId: String): Result<Unit> {
         return try {
-//            val userCountCollection = firestore.collection(COLLECTION_PLACE_CHATS)
-//                .document(placeId)
-//                .collection(COLLECTION_MESSAGES_COUNT)
-//
-//            val userCount = userCountCollection
-//                .whereEqualTo("userId", userId)
-//                .limit(1)
-//                .get()
-//                .await()
-//
-//            // Não exist contador para o user, cria um novo com count = 1
-//            if (userCount.isEmpty) {
-//                userCountCollection.add(hashMapOf("userId" to userId, "count" to 1))
-//            } else {
-//                val counterDoc = userCount.documents.first()
-//                counterDoc.reference.update(
-//                    "count",
-//                    FieldValue.increment(1)
-//                ).await()
-//            }
-
             val counterRef = firestore
                 .collection(COLLECTION_PLACE_CHATS)
                 .document(placeId)
@@ -153,9 +160,13 @@ class PlaceChatRepository(
 
     suspend fun sendMessage(message: Message): Result<String> {
         return try {
+            // Obter o email do utilizador autenticado
+            val userEmail = FirebaseAuth.getInstance().currentUser?.email ?: message.userId
+
             val messageData = hashMapOf(
                 "placeId" to message.placeId,
                 "userId" to message.userId,
+                "userEmail" to userEmail,
                 "text" to message.text,
                 "date" to message.date,
             )

@@ -19,7 +19,7 @@ class PlaceChatViewModel(application: Application) : AndroidViewModel(applicatio
     init {
         val db = AppDatabase.getDatabase(application)
         val firestore = FirebaseFirestore.getInstance()
-        repository = PlaceChatRepository(db.getMessageDao(), firestore)
+        repository = PlaceChatRepository(db.getMessageDao(), db.getUserDao(), firestore)
     }
 
 
