@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 @SuppressLint("MissingPermission")
 @OptIn(MapboxExperimental::class)
 fun MapBoxComponent(
-    modifier: Modifier = Modifier,
     places: List<Place>,
     onLocationChanged: (lat: Double, lng: Double) -> Unit,
     onPlaceClick: (place: Place) -> Unit

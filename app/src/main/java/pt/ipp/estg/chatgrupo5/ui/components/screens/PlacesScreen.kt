@@ -196,10 +196,6 @@ fun PlacesScreen(navController: NavController) {
             // ======= MAPA GRANDE (65%) =======
             LocationUpdatesWithPermisions {
                 MapBoxComponent(
-                    modifier = Modifier
-                        .weight(0.65f)
-                        .fillMaxHeight()
-                        .padding(8.dp),
                     places = filteredPlaces,
                     onLocationChanged = { lat, lon -> viewModel.getPlacesAround(lat, lon) },
                     onPlaceClick = {
@@ -269,10 +265,6 @@ fun PlacesScreen(navController: NavController) {
             // Mapa
             LocationUpdatesWithPermisions {
                 MapBoxComponent(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(370.dp)
-                        .padding(horizontal = 8.dp),
                     places = filteredPlaces,
                     onLocationChanged = { lat, lon -> viewModel.getPlacesAround(lat, lon) },
                     onPlaceClick = {

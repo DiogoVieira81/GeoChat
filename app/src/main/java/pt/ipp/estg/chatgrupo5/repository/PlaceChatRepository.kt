@@ -131,10 +131,6 @@ class PlaceChatRepository(
         return messageDao.getMessagesByPlaceWithUserEmail(placeId)
     }
 
-    fun getMessagesByUser(userId: String): LiveData<List<Message>> = liveData(Dispatchers.IO) {
-        emit(messageDao.getMessagesByUser(userId))
-    }
-
     suspend fun incrementMessageCountForUser(placeId: String, userId: String): Result<Unit> {
         return try {
             val counterRef = firestore
