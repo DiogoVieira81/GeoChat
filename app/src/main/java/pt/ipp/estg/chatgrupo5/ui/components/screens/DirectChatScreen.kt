@@ -1,11 +1,14 @@
 package pt.ipp.estg.chatgrupo5.ui.components.screens
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.launch
 import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.auth.UserSession
@@ -34,6 +38,7 @@ import java.util.*
  * @param userId ID do contacto com quem estamos a conversar
  * @param contactName Nome do contacto (para mostrar no topo)
  */
+@SuppressLint("MissingPermission")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DirectChatScreen(
@@ -196,6 +201,34 @@ fun DirectChatScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // 🆕 Botão de localização
+                IconButton(
+                    onClick = {
+                        // Obter localização atual e enviar
+                        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
+                        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                            location?.let {
+                                val locationMessage = DirectMessage(
+                                    senderId = currentUserId,
+                                    receiverId = userId,
+                                    text = "📍 Localização",
+                                    date = System.currentTimeMillis(),
+                                    latitude = it.latitude,
+                                    longitude = it.longitude
+                                )
+                                viewModel.sendMessage(locationMessage)
+                            }
+                        }
+                    },
+                    enabled = !isLoading
+                ) {
+                    Icon(
+                        Icons.Default.LocationOn,
+                        contentDescription = "Enviar localização",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+
                 OutlinedTextField(
                     value = messageText,
                     onValueChange = { messageText = it },
@@ -227,12 +260,23 @@ fun DirectMessageItem(
     val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     val timeString = dateFormat.format(Date(message.date))
 
+    // 🆕 Verificar se é mensagem de localização
+    val isLocationMessage = message.latitude != null && message.longitude != null
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isOwnMessage) Arrangement.End else Arrangement.Start
     ) {
         Card(
-            modifier = Modifier.widthIn(max = 280.dp),
+            modifier = Modifier
+                .widthIn(max = 280.dp)
+                .then(
+                    if (isLocationMessage) {
+                        Modifier.clickable {
+                            // Abrir mapa com a localização (opcional - pode implementar depois)
+                        }
+                    } else Modifier
+                ),
             colors = CardDefaults.cardColors(
                 containerColor = if (isOwnMessage) {
                     MaterialTheme.colorScheme.primaryContainer
@@ -245,16 +289,54 @@ fun DirectMessageItem(
             Column(
                 modifier = Modifier.padding(12.dp)
             ) {
-                // Texto da mensagem
-                Text(
-                    text = message.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (isOwnMessage) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                // 🆕 Mostrar localização se existir
+                if (isLocationMessage) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.LocationOn,
+                            contentDescription = "Localização",
+                            tint = if (isOwnMessage) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Column {
+                            Text(
+                                text = message.text,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isOwnMessage) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                            Text(
+                                text = "Lat: ${String.format("%.6f", message.latitude)}\nLng: ${String.format("%.6f", message.longitude)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isOwnMessage) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                }
+                            )
+                        }
                     }
-                )
+                } else {
+                    // Texto da mensagem normal
+                    Text(
+                        text = message.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (isOwnMessage) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 

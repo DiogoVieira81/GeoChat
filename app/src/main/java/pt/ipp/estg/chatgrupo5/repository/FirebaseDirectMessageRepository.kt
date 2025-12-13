@@ -58,7 +58,9 @@ class FirebaseDirectMessageRepository(
                 "receiverId" to message.receiverId,
                 "text" to message.text,
                 "timestamp" to message.date,
-                "isRead" to message.isRead
+                "isRead" to message.isRead,
+                "latitude" to message.latitude,   // 🆕 Adicionar latitude
+                "longitude" to message.longitude  // 🆕 Adicionar longitude
             )
 
             // 2. Adicionar ao Firestore
@@ -121,7 +123,9 @@ class FirebaseDirectMessageRepository(
                                 receiverId = doc.getString("receiverId") ?: "",
                                 text = doc.getString("text") ?: "",
                                 date = doc.getLong("timestamp") ?: 0L,
-                                isRead = doc.getBoolean("isRead") ?: false
+                                isRead = doc.getBoolean("isRead") ?: false,
+                                latitude = doc.getDouble("latitude"),   // 🆕 Ler latitude
+                                longitude = doc.getDouble("longitude")  // 🆕 Ler longitude
                             )
                         } catch (e: Exception) {
                             Log.e(TAG, "⚠️ Erro ao parsear mensagem do documento ${doc.id}", e)

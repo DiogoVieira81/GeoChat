@@ -18,5 +18,7 @@ data class DirectMessage(
     val receiverId: String,
     val text: String,
     val date: Long,
-    val isRead: Boolean = false
+    val isRead: Boolean = false,
+    val latitude: Double? = null,  // 🆕 Adicionar latitude
+    val longitude: Double? = null  // 🆕 Adicionar longitude
 )
