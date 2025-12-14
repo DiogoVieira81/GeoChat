@@ -59,8 +59,8 @@ class FirebaseDirectMessageRepository(
                 "text" to message.text,
                 "timestamp" to message.date,
                 "isRead" to message.isRead,
-                "latitude" to message.latitude,   // 🆕 Adicionar latitude
-                "longitude" to message.longitude  // 🆕 Adicionar longitude
+                "latitude" to message.latitude,
+                "longitude" to message.longitude
             )
 
             // 2. Adicionar ao Firestore
@@ -75,11 +75,11 @@ class FirebaseDirectMessageRepository(
             val localMessage = message.copy(messageId = docRef.id.hashCode())
             localDao.insertMessage(localMessage)
 
-            Log.d(TAG, "✅ Mensagem enviada com sucesso. Firebase ID: ${docRef.id}")
+            Log.d(TAG, " Mensagem enviada com sucesso. Firebase ID: ${docRef.id}")
             Result.success(docRef.id)
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Erro ao enviar mensagem", e)
+            Log.e(TAG, " Erro ao enviar mensagem", e)
             Result.failure(e)
         }
     }
@@ -109,7 +109,7 @@ class FirebaseDirectMessageRepository(
             .orderBy("timestamp", Query.Direction.ASCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    Log.e(TAG, "❌ Erro ao observar mensagens", error)
+                    Log.e(TAG, " Erro ao observar mensagens", error)
                     messagesLiveData.postValue(emptyList())
                     return@addSnapshotListener
                 }
@@ -124,8 +124,8 @@ class FirebaseDirectMessageRepository(
                                 text = doc.getString("text") ?: "",
                                 date = doc.getLong("timestamp") ?: 0L,
                                 isRead = doc.getBoolean("isRead") ?: false,
-                                latitude = doc.getDouble("latitude"),   // 🆕 Ler latitude
-                                longitude = doc.getDouble("longitude")  // 🆕 Ler longitude
+                                latitude = doc.getDouble("latitude"),
+                                longitude = doc.getDouble("longitude")
                             )
                         } catch (e: Exception) {
                             Log.e(TAG, "⚠️ Erro ao parsear mensagem do documento ${doc.id}", e)
@@ -163,7 +163,7 @@ class FirebaseDirectMessageRepository(
         val chatId = getChatId(userId1, userId2)
         activeListeners[chatId]?.remove()
         activeListeners.remove(chatId)
-        Log.d(TAG, "🛑 Listener removido para chat: $chatId")
+        Log.d(TAG, " Listener removido para chat: $chatId")
     }
 
     /**
@@ -181,10 +181,10 @@ class FirebaseDirectMessageRepository(
                 .update("isRead", true)
                 .await()
 
-            Log.d(TAG, "✅ Mensagem $messageId marcada como lida")
+            Log.d(TAG, " Mensagem $messageId marcada como lida")
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Erro ao marcar mensagem como lida", e)
+            Log.e(TAG, " Erro ao marcar mensagem como lida", e)
         }
     }
 
@@ -214,11 +214,11 @@ class FirebaseDirectMessageRepository(
             )
             localDao.deleteMessage(localMessage)
 
-            Log.d(TAG, "🗑️ Mensagem $messageId apagada com sucesso")
+            Log.d(TAG, "Mensagem $messageId apagada com sucesso")
             Result.success(Unit)
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Erro ao apagar mensagem", e)
+            Log.e(TAG, " Erro ao apagar mensagem", e)
             Result.failure(e)
         }
     }

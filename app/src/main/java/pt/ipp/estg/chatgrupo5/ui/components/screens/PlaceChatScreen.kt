@@ -423,7 +423,7 @@ fun PlaceChatContentPreview() {
             messageId = 3,
             placeId = "place1",
             userId = "user1",
-            text = "Vou visitar amanhã então 😊",
+            text = "Vou visitar amanhã então",
             date = System.currentTimeMillis()
         )
     )

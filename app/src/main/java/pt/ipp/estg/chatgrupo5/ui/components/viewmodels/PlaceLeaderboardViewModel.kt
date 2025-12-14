@@ -76,14 +76,14 @@ class PlaceLeaderboardViewModel(application: Application) : AndroidViewModel(app
                     val user = userDao.getUserSync(userId)
                     val name = user?.email ?: userId
 
-                    Log.d(TAG, "📊 Leaderboard - userId: $userId, email: ${user?.email}, nome: $name")
+                    Log.d(TAG, "Leaderboard - userId: $userId, email: ${user?.email}, nome: $name")
 
                     UserWithMessageCount(userId, name, count.toInt())
                 }
 
                 _members.postValue(members)
             } catch (e: Exception) {
-                Log.e(TAG, "❌ Erro ao obter leaderboard", e)
+                Log.e(TAG, " Erro ao obter leaderboard", e)
             }
         }
     }
@@ -117,7 +117,7 @@ class PlaceLeaderboardViewModel(application: Application) : AndroidViewModel(app
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "⚠️ Erro ao sincronizar utilizadores", e)
+            Log.e(TAG, "Erro ao sincronizar utilizadores", e)
         }
     }
 }

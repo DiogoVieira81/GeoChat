@@ -22,7 +22,7 @@ object LocationHelper {
 
     suspend fun getCurrentLocation(context: Context): Location? {
         if (!hasLocationPermission(context)) {
-            Log.e("LocationHelper", "❌ Sem permissão de localização")
+            Log.e("LocationHelper", " Sem permissão de localização")
             return null
         }
 
@@ -38,15 +38,15 @@ object LocationHelper {
             if (location != null) {
                 Log.d(
                     "LocationHelper",
-                    "✅ Localização obtida: ${location.latitude}, ${location.longitude}"
+                    "Localização obtida: ${location.latitude}, ${location.longitude}"
                 )
             } else {
-                Log.e("LocationHelper", "❌ Location é null")
+                Log.e("LocationHelper", "Location é null")
             }
 
             location
         } catch (e: Exception) {
-            Log.e("LocationHelper", "❌ Erro ao obter localização", e)
+            Log.e("LocationHelper", "Erro ao obter localização", e)
             null
         }
     }

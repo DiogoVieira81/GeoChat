@@ -20,7 +20,7 @@ class UserRepository(private val userDao: UserDao, private val firestore: Fireba
         private const val COLLECTION_PROFILES = "profiles"
     }
 
-    fun getAllUsers(): LiveData<List<User>> { // 🔹 ADICIONA
+    fun getAllUsers(): LiveData<List<User>> {
         return userDao.getUsers()
     }
 

@@ -17,7 +17,7 @@ import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.ProfileViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen() {
-    // 🔥 Obter utilizador atual do Firebase
+    // Obter utilizador atual do Firebase
     val firebaseUser = FirebaseAuth.getInstance().currentUser
 
     if (firebaseUser == null) {
@@ -36,7 +36,7 @@ fun ProfileScreen() {
 
     val viewModel: ProfileViewModel = viewModel()
 
-    // 👉 Criar user no Room caso não exista
+    // Criar user no Room caso não exista
     LaunchedEffect(currentUserId) {
         viewModel.createUserIfNotExists(
             uid = currentUserId,
@@ -45,7 +45,7 @@ fun ProfileScreen() {
         )
     }
 
-    // 👉 Observar utilizador no Room
+    // Observar utilizador no Room
     val user by viewModel.getUser(currentUserId).observeAsState()
 
     // Estados de edição
@@ -90,7 +90,7 @@ fun ProfileScreen() {
 
             val profile = user!!
 
-            // ⭐ Card do perfil
+            // Card do perfil
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(4.dp)

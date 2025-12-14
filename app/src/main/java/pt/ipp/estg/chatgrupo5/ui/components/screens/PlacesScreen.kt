@@ -143,7 +143,7 @@ fun PlacesScreen(navController: NavController) {
                         )
                     ) {
                         Text(
-                            text = "📍 ${filteredPlaces.size} lugares encontrados",
+                            text = " ${filteredPlaces.size} lugares encontrados",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(12.dp)

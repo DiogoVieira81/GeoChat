@@ -37,7 +37,7 @@ class PlaceChatRepository(
     private val activeListeners = mutableMapOf<String, ListenerRegistration>()
 
     fun observeMessages(placeId: String) {
-        Log.d(TAG, "🔍 A observar mensagens do place: $placeId")
+        Log.d(TAG, " A observar mensagens do place: $placeId")
 
         // Remover listener anterior se existir
         activeListeners[placeId]?.remove()
@@ -50,7 +50,7 @@ class PlaceChatRepository(
             .orderBy("date", Query.Direction.ASCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    Log.e(TAG, "❌ Erro ao observar mensagens", error)
+                    Log.e(TAG, " Erro ao observar mensagens", error)
                     return@addSnapshotListener
                 }
 
@@ -74,10 +74,10 @@ class PlaceChatRepository(
                                             bio = ""
                                         )
                                         userDao.insert(newUser)
-                                        Log.d(TAG, "👤 Utilizador criado: $userEmail")
+                                        Log.d(TAG, " Utilizador criado: $userEmail")
                                     }
                                 } catch (e: Exception) {
-                                    Log.e(TAG, "⚠️ Erro ao criar utilizador", e)
+                                    Log.e(TAG, " Erro ao criar utilizador", e)
                                 }
                             }
 
@@ -89,7 +89,7 @@ class PlaceChatRepository(
                                 date = doc.getLong("date") ?: 0L,
                             )
                         } catch (e: Exception) {
-                            Log.e(TAG, "⚠️ Erro ao parsear mensagem do documento ${doc.id}", e)
+                            Log.e(TAG, " Erro ao parsear mensagem do documento ${doc.id}", e)
                             null
                         }
                     }
@@ -100,12 +100,12 @@ class PlaceChatRepository(
                             messages.forEach { messageDao.insertMessage(it) }
                             Log.d(
                                 TAG,
-                                "💾 ${messages.size} mensagens guardadas localmente"
+                                " ${messages.size} mensagens guardadas localmente"
                             )
                         } catch (e: Exception) {
                             Log.e(
                                 TAG,
-                                "⚠️ Erro ao guardar mensagens localmente",
+                                " Erro ao guardar mensagens localmente",
                                 e
                             )
                         }
@@ -114,7 +114,7 @@ class PlaceChatRepository(
                     // Atualizar LiveData
                     Log.d(
                         TAG,
-                        "📨 LiveData atualizado com ${messages.size} mensagens"
+                        " LiveData atualizado com ${messages.size} mensagens"
                     )
                 }
             }
@@ -149,7 +149,7 @@ class PlaceChatRepository(
 
             return Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Erro ao enviar mensagem", e)
+            Log.e(TAG, " Erro ao enviar mensagem", e)
             Result.failure(e)
         }
     }
@@ -184,12 +184,12 @@ class PlaceChatRepository(
 
             Log.d(
                 TAG,
-                "✅ Mensagem enviada com sucesso. Firebase ID: ${docRef.id}"
+                " Mensagem enviada com sucesso. Firebase ID: ${docRef.id}"
             )
             Result.success(docRef.id)
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ Erro ao enviar mensagem", e)
+            Log.e(TAG, " Erro ao enviar mensagem", e)
             Result.failure(e)
         }
     }

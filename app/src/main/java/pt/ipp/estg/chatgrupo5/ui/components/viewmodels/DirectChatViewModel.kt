@@ -12,10 +12,6 @@ import pt.ipp.estg.chatgrupo5.database.AppDatabase
 import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.repository.FirebaseDirectMessageRepository
 
-/**
- * ViewModel para gerenciar a tela de chat direto usando LiveData (conforme pedido pelo professor).
- * Usa Firebase Firestore para sincronização em tempo real e Room para cache local.
- */
 class DirectChatViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
@@ -45,7 +41,7 @@ class DirectChatViewModel(application: Application) : AndroidViewModel(applicati
         val firestore = FirebaseFirestore.getInstance()
         firebaseRepository = FirebaseDirectMessageRepository(firestore, db.getDirectMessageDao())
 
-        Log.d(TAG, "✅ DirectChatViewModel inicializado")
+        Log.d(TAG, " DirectChatViewModel inicializado")
     }
 
     /**
@@ -57,7 +53,7 @@ class DirectChatViewModel(application: Application) : AndroidViewModel(applicati
      * @return LiveData com lista de mensagens
      */
     fun getConversation(userId1: String, userId2: String): LiveData<List<DirectMessage>> {
-        Log.d(TAG, "🔄 A iniciar observação de mensagens: $userId1 ↔ $userId2")
+        Log.d(TAG, "A iniciar observação de mensagens: $userId1 ↔ $userId2")
 
         // Se já existe um LiveData ativo, retornar esse
         if (firebaseMessagesLiveData == null) {
@@ -73,7 +69,7 @@ class DirectChatViewModel(application: Application) : AndroidViewModel(applicati
      * @param message Mensagem a enviar
      */
     fun sendMessage(message: DirectMessage) {
-        Log.d(TAG, "📤 A enviar mensagem: ${message.text.take(20)}...")
+        Log.d(TAG, "A enviar mensagem: ${message.text.take(20)}...")
 
         viewModelScope.launch {
             // Mostrar loading
@@ -88,10 +84,10 @@ class DirectChatViewModel(application: Application) : AndroidViewModel(applicati
 
             // Verificar resultado
             if (result.isSuccess) {
-                Log.d(TAG, "✅ Mensagem enviada com sucesso!")
+                Log.d(TAG, " Mensagem enviada com sucesso!")
             } else {
                 val error = result.exceptionOrNull()
-                Log.e(TAG, "❌ Erro ao enviar mensagem", error)
+                Log.e(TAG, " Erro ao enviar mensagem", error)
                 _errorMessage.value = "Erro ao enviar: ${error?.message ?: "Desconhecido"}"
             }
         }
@@ -110,7 +106,7 @@ class DirectChatViewModel(application: Application) : AndroidViewModel(applicati
      * Apaga uma mensagem (localmente e no Firebase).
      */
     fun deleteMessage(userId1: String, userId2: String, messageId: String) {
-        Log.d(TAG, "🗑️ A apagar mensagem: $messageId")
+        Log.d(TAG, " A apagar mensagem: $messageId")
 
         viewModelScope.launch {
             _isLoading.value = true
@@ -120,9 +116,9 @@ class DirectChatViewModel(application: Application) : AndroidViewModel(applicati
             _isLoading.value = false
 
             if (result.isSuccess) {
-                Log.d(TAG, "✅ Mensagem apagada com sucesso")
+                Log.d(TAG, " Mensagem apagada com sucesso")
             } else {
-                Log.e(TAG, "❌ Erro ao apagar mensagem", result.exceptionOrNull())
+                Log.e(TAG, " Erro ao apagar mensagem", result.exceptionOrNull())
                 _errorMessage.value = "Erro ao apagar mensagem"
             }
         }

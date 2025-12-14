@@ -81,7 +81,7 @@ fun DirectChatScreen(
         }
     }
 
-    // 🆕 NOTIFICAÇÃO QUANDO RECEBE MENSAGEM (COM SOM E VIBRAÇÃO)
+    // NOTIFICAÇÃO QUANDO RECEBE MENSAGEM (COM SOM E VIBRAÇÃO)
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) {
             val lastMessage = messages.lastOrNull()
@@ -94,7 +94,7 @@ fun DirectChatScreen(
                 NotificationHelper.showMessageNotification(
                     context = ctx,
                     title = contactName,
-                    message = if (isLocation) "📍 Enviou a localização" else lastMessage.text,
+                    message = if (isLocation) " Enviou a localização" else lastMessage.text,
                     isLocation = isLocation
                 )
 
@@ -102,9 +102,9 @@ fun DirectChatScreen(
                 coroutineScope.launch {
                     val result = snackbarHostState.showSnackbar(
                         message = if (isLocation) {
-                            "📍 $contactName enviou a localização"
+                            " $contactName enviou a localização"
                         } else {
-                            "💬 Nova mensagem de $contactName"
+                            " Nova mensagem de $contactName"
                         },
                         actionLabel = "VER",
                         duration = SnackbarDuration.Short
@@ -171,7 +171,7 @@ fun DirectChatScreen(
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                         Text(
-                            text = "Envia a primeira mensagem! 👋",
+                            text = "Envia a primeira mensagem! ",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                         )
@@ -202,7 +202,7 @@ fun DirectChatScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 🆕 Botão de localização COM SNACKBAR
+                    //  Botão de localização COM SNACKBAR
                     IconButton(
                         onClick = {
                             val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
@@ -211,25 +211,25 @@ fun DirectChatScreen(
                                     val locationMessage = DirectMessage(
                                         senderId = currentUserId,
                                         receiverId = userId,
-                                        text = "📍 Localização",
+                                        text = " Localização",
                                         date = System.currentTimeMillis(),
                                         latitude = location.latitude,
                                         longitude = location.longitude
                                     )
                                     viewModel.sendMessage(locationMessage)
 
-                                    // ✨ SNACKBAR DE SUCESSO
+                                    //  SNACKBAR DE SUCESSO
                                     coroutineScope.launch {
                                         snackbarHostState.showSnackbar(
-                                            message = "📍 Localização enviada!",
+                                            message = " Localização enviada!",
                                             duration = SnackbarDuration.Short
                                         )
                                     }
                                 } else {
-                                    // ❌ SNACKBAR DE ERRO
+                                    //  SNACKBAR DE ERRO
                                     coroutineScope.launch {
                                         snackbarHostState.showSnackbar(
-                                            message = "❌ Não foi possível obter a localização",
+                                            message = " Não foi possível obter a localização",
                                             duration = SnackbarDuration.Short
                                         )
                                     }
@@ -267,7 +267,7 @@ fun DirectChatScreen(
                                         viewModel.sendMessage(newMessage)
                                         messageText = ""
 
-                                        // ✨ SNACKBAR DE MENSAGEM ENVIADA
+                                        //  SNACKBAR DE MENSAGEM ENVIADA
                                         coroutineScope.launch {
                                             snackbarHostState.showSnackbar(
                                                 message = "✓ Mensagem enviada",
@@ -442,7 +442,7 @@ fun LocationMapDialog(
                 Text("Fechar")
             }
         },
-        title = { Text("📍 Localização") },
+        title = { Text(" Localização") },
         text = {
             Box(
                 modifier = Modifier
