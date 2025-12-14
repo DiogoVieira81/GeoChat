@@ -80,7 +80,7 @@ Todos os requisitos funcionais definidos na Milestone 1 foram completamente impl
 | Suporte multi-ecrã |  Implementado | Smartphone e Tablet |
 | Material Design 3 |  Implementado | Guidelines seguidas |
 | Jetpack Compose |  Implementado | 100% da UI em Compose |
-| Notificações |  Não implementado | Funcionalidade pendente |
+| Notificações |  Implementado | Vibra quando recebe mensagens |
 | Room + Firebase |  Implementado | Cache local e sincronização |
 | Publish/Subscribe |  Implementado | Firestore listeners |
 | Dados públicos |  Implementado | Places e mensagens de grupo |
@@ -93,7 +93,7 @@ Todos os requisitos funcionais definidos na Milestone 1 foram completamente impl
 | Intents Android |  Implementado | Contactos, Dialer, Maps |
 | Outros sensores |  Não Implementado | Acelerómetro para gestos |
 
-**Taxa de cumprimento:** 14/16 requisitos obrigatórios
+**Taxa de cumprimento:** 15/16 requisitos obrigatórios
 
 ---
 
