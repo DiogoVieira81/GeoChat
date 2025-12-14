@@ -33,17 +33,10 @@ import pt.ipp.estg.chatgrupo5.R
 import pt.ipp.estg.chatgrupo5.auth.UserSession
 import pt.ipp.estg.chatgrupo5.database.DirectMessage
 import pt.ipp.estg.chatgrupo5.ui.components.viewmodels.DirectChatViewModel
+import pt.ipp.estg.chatgrupo5.ui.components.utils.NotificationHelper
 import java.text.SimpleDateFormat
 import java.util.*
 
-/**
- * Tela de chat direto entre dois utilizadores usando LiveData (conforme pedido pelo professor).
- * Usa Firebase Firestore para sincronização em tempo real.
- *
- * @param navController Navegação
- * @param userId ID do contacto com quem estamos a conversar
- * @param contactName Nome do contacto (para mostrar no topo)
- */
 @SuppressLint("MissingPermission")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,18 +48,14 @@ fun DirectChatScreen(
     val ctx = LocalContext.current
     val currentUserId = UserSession.currentUserId
 
-    // Estado local do input de texto
     var messageText by remember { mutableStateOf("") }
 
-    // ViewModel para gerir mensagens
     val viewModel: DirectChatViewModel = viewModel()
 
-    // ✅ USAR LiveData com observeAsState() (conforme pedido pelo professor)
     val messages by viewModel.getConversation(currentUserId, userId).observeAsState(emptyList())
     val isLoading by viewModel.isLoading.observeAsState(false)
     val errorMessage by viewModel.errorMessage.observeAsState()
 
-    // Lista de scroll para auto-scroll quando chega nova mensagem
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
 
@@ -79,8 +68,9 @@ fun DirectChatScreen(
         }
     }
 
-    // Mostrar Snackbar com erro, se houver
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Mostrar Snackbar com erro, se houver
     LaunchedEffect(errorMessage) {
         errorMessage?.let { error ->
             snackbarHostState.showSnackbar(
@@ -88,6 +78,43 @@ fun DirectChatScreen(
                 duration = SnackbarDuration.Short
             )
             viewModel.clearError()
+        }
+    }
+
+    // 🆕 NOTIFICAÇÃO QUANDO RECEBE MENSAGEM (COM SOM E VIBRAÇÃO)
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            val lastMessage = messages.lastOrNull()
+
+            // Só mostrar se a mensagem NÃO for nossa
+            if (lastMessage != null && lastMessage.senderId != currentUserId) {
+                val isLocation = lastMessage.latitude != null && lastMessage.longitude != null
+
+                // 🔊 SOM + VIBRAÇÃO + NOTIFICAÇÃO SISTEMA
+                NotificationHelper.showMessageNotification(
+                    context = ctx,
+                    title = contactName,
+                    message = if (isLocation) "📍 Enviou a localização" else lastMessage.text,
+                    isLocation = isLocation
+                )
+
+                // Snackbar na app
+                coroutineScope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = if (isLocation) {
+                            "📍 $contactName enviou a localização"
+                        } else {
+                            "💬 Nova mensagem de $contactName"
+                        },
+                        actionLabel = "VER",
+                        duration = SnackbarDuration.Short
+                    )
+
+                    if (result == SnackbarResult.ActionPerformed) {
+                        listState.animateScrollToItem(messages.size - 1)
+                    }
+                }
+            }
         }
     }
 
@@ -123,9 +150,7 @@ fun DirectChatScreen(
                 .padding(contentPadding)
                 .imePadding()
         ) {
-            // ✅ LISTA DE MENSAGENS
             if (messages.isEmpty()) {
-                // Estado vazio - primeira mensagem
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -162,15 +187,12 @@ fun DirectChatScreen(
                         DirectMessageItem(
                             message = message,
                             isOwnMessage = message.senderId == currentUserId,
-                            onLongPress = {
-                                // Opcional: adicionar menu de contexto para apagar, copiar, etc.
-                            }
+                            onLongPress = { }
                         )
                     }
                 }
             }
 
-            // ✅ INPUT DE MENSAGEM
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shadowElevation = 8.dp,
@@ -180,21 +202,37 @@ fun DirectChatScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 🆕 Botão de localização
+                    // 🆕 Botão de localização COM SNACKBAR
                     IconButton(
                         onClick = {
                             val fusedLocationClient = LocationServices.getFusedLocationProviderClient(ctx)
                             fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                                location?.let {
+                                if (location != null) {
                                     val locationMessage = DirectMessage(
                                         senderId = currentUserId,
                                         receiverId = userId,
                                         text = "📍 Localização",
                                         date = System.currentTimeMillis(),
-                                        latitude = it.latitude,
-                                        longitude = it.longitude
+                                        latitude = location.latitude,
+                                        longitude = location.longitude
                                     )
                                     viewModel.sendMessage(locationMessage)
+
+                                    // ✨ SNACKBAR DE SUCESSO
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            message = "📍 Localização enviada!",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                    }
+                                } else {
+                                    // ❌ SNACKBAR DE ERRO
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar(
+                                            message = "❌ Não foi possível obter a localização",
+                                            duration = SnackbarDuration.Short
+                                        )
+                                    }
                                 }
                             }
                         },
@@ -228,6 +266,14 @@ fun DirectChatScreen(
                                         )
                                         viewModel.sendMessage(newMessage)
                                         messageText = ""
+
+                                        // ✨ SNACKBAR DE MENSAGEM ENVIADA
+                                        coroutineScope.launch {
+                                            snackbarHostState.showSnackbar(
+                                                message = "✓ Mensagem enviada",
+                                                duration = SnackbarDuration.Short
+                                            )
+                                        }
                                     }
                                 },
                                 enabled = messageText.isNotBlank() && !isLoading
@@ -249,10 +295,6 @@ fun DirectChatScreen(
     }
 }
 
-/**
- * Item individual de mensagem.
- * Mostra o texto, hora e alinhamento diferente para mensagens enviadas vs recebidas.
- */
 @Composable
 fun DirectMessageItem(
     message: DirectMessage,
@@ -262,10 +304,8 @@ fun DirectMessageItem(
     val dateFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     val timeString = dateFormat.format(Date(message.date))
 
-    // 🆕 Verificar se é mensagem de localização
     val isLocationMessage = message.latitude != null && message.longitude != null
 
-    // 🆕 Estado para mostrar/esconder mapa
     var showMap by remember { mutableStateOf(false) }
 
     Row(
@@ -294,7 +334,6 @@ fun DirectMessageItem(
             Column(
                 modifier = Modifier.padding(12.dp)
             ) {
-                // 🆕 Mostrar localização se existir
                 if (isLocationMessage) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -331,7 +370,6 @@ fun DirectMessageItem(
                         }
                     }
                 } else {
-                    // Texto da mensagem normal
                     Text(
                         text = message.text,
                         style = MaterialTheme.typography.bodyLarge,
@@ -345,7 +383,6 @@ fun DirectMessageItem(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Hora + indicador de "lido"
                 Row(
                     modifier = Modifier.align(Alignment.End),
                     verticalAlignment = Alignment.CenterVertically,
@@ -361,7 +398,6 @@ fun DirectMessageItem(
                         }
                     )
 
-                    // ✅ Indicador de "lido" (dois checks azuis)
                     if (isOwnMessage && message.isRead) {
                         Text(
                             text = "✓✓",
@@ -381,7 +417,6 @@ fun DirectMessageItem(
         }
     }
 
-    // 🆕 Diálogo com mapa
     if (showMap && isLocationMessage) {
         LocationMapDialog(
             latitude = message.latitude!!,
@@ -391,7 +426,6 @@ fun DirectMessageItem(
     }
 }
 
-// 🆕 Diálogo que mostra o mapa
 @OptIn(MapboxExperimental::class)
 @Composable
 fun LocationMapDialog(
